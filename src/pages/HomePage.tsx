@@ -10,7 +10,7 @@ import {
   ShoppingBag,
 } from 'lucide-react';
 import { Reveal } from '../components/MotionPrimitives';
-import { HeroShowcaseDeck } from '../components/HeroShowcaseDeck';
+import { HeroCanvas } from '../components/HeroCanvas';
 import { BrowserMockup } from '../components/BrowserMockup';
 import { LiveShowcase } from '../components/LiveShowcase';
 import { LeadershipSection } from '../components/LeadershipSection';
@@ -47,69 +47,64 @@ export function HomePage() {
 
   return (
     <>
-      {/* Editorial Hero Section */}
-      <section className="hero-section tech-grid-light">
+      {/* Interactive Canvas Hero Section */}
+      <section className="hero-section tech-grid">
+        <HeroCanvas />
         <div className="container">
-          <div className="hero-grid">
-            <div>
-              <Reveal>
-                <span className="eyebrow eyebrow-light">
-                  00 / Digital solutions for growing businesses
-                </span>
-              </Reveal>
+          <div className="hero-center">
+            <Reveal>
+              <span className="eyebrow eyebrow-dark">
+                00 / Digital solutions for growing businesses
+              </span>
+            </Reveal>
 
-              <Reveal delay={0.05}>
-                <h1 className="display-xl" style={{ marginTop: 20, color: 'var(--text-primary)' }}>
-                  Turn your ideas into <span className="text-accent-blue">digital solutions.</span>
-                </h1>
-              </Reveal>
+            <Reveal delay={0.05}>
+              <h1 className="display-xl" style={{ marginTop: 22, color: '#ffffff' }}>
+                Turn your ideas into <span className="text-gradient">digital solutions.</span>
+              </h1>
+            </Reveal>
 
-              <Reveal delay={0.1}>
-                <p className="hero-lead">
-                  We design and build business websites, web applications and e-commerce solutions around how your
-                  business works. Clear requirements first. A considered plan before development begins.
-                </p>
-              </Reveal>
+            <Reveal delay={0.1}>
+              <p className="hero-lead">
+                We design and build business websites, web applications and e-commerce solutions around how your
+                business works. Clear requirements first. A considered plan before development begins.
+              </p>
+            </Reveal>
 
-              <Reveal delay={0.15}>
-                <div className="hero-ctas">
-                  <Link to="/quote" className="btn btn-obsidian">
-                    Start a Project <ArrowUpRight size={17} />
-                  </Link>
-                  <a
-                    href={buildWhatsAppUrl(DEFAULT_WHATSAPP_MESSAGE)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-whatsapp"
-                  >
-                    <MessageCircle size={17} /> Chat on WhatsApp
-                  </a>
-                  <Link to="/work" className="btn btn-ghost-light">
-                    View Work
-                  </Link>
+            <Reveal delay={0.15}>
+              <div className="hero-ctas">
+                <Link to="/quote" className="btn btn-lime">
+                  Start a Project <ArrowUpRight size={17} />
+                </Link>
+                <a
+                  href={buildWhatsAppUrl(DEFAULT_WHATSAPP_MESSAGE)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-whatsapp"
+                >
+                  <MessageCircle size={17} /> Chat on WhatsApp
+                </a>
+                <Link to="/work" className="btn btn-ghost-dark">
+                  View Work
+                </Link>
+              </div>
+            </Reveal>
+
+            <Reveal delay={0.2}>
+              <div className="hero-trust-strip">
+                <div>
+                  <div className="trust-metric-val">Scope-First</div>
+                  <div className="trust-metric-label">Written plan before code</div>
                 </div>
-              </Reveal>
-
-              <Reveal delay={0.2}>
-                <div className="hero-trust-strip">
-                  <div>
-                    <div className="trust-metric-val">Scope-First</div>
-                    <div className="trust-metric-label">Written plan before code</div>
-                  </div>
-                  <div>
-                    <div className="trust-metric-val">100% Ownership</div>
-                    <div className="trust-metric-label">Your domain, code &amp; data</div>
-                  </div>
-                  <div>
-                    <div className="trust-metric-val">Founder-Led</div>
-                    <div className="trust-metric-label">Direct WhatsApp &amp; email access</div>
-                  </div>
+                <div>
+                  <div className="trust-metric-val">100% Ownership</div>
+                  <div className="trust-metric-label">Your domain, code &amp; data</div>
                 </div>
-              </Reveal>
-            </div>
-
-            <Reveal delay={0.12}>
-              <HeroShowcaseDeck />
+                <div>
+                  <div className="trust-metric-val">Founder-Led</div>
+                  <div className="trust-metric-label">Direct WhatsApp &amp; email access</div>
+                </div>
+              </div>
             </Reveal>
           </div>
         </div>

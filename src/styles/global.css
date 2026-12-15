@@ -79,6 +79,8 @@ textarea {
 /* Section spacing */
 .section {
   padding-block: 68px;
+  background-color: var(--bg-white);
+  color: var(--text-primary);
 }
 
 @media (min-width: 768px) {
@@ -95,6 +97,7 @@ textarea {
 
 .section-paper {
   background-color: var(--bg-paper);
+  color: var(--text-primary);
   border-top: 1px solid var(--line-light);
   border-bottom: 1px solid var(--line-light);
 }
@@ -299,8 +302,8 @@ textarea {
 
 /* Mobile bottom bar spacer */
 .has-mobile-bar {
-  padding-bottom: 68px;
-  background-color: var(--bg-void);
+  padding-bottom: 0;
+  background-color: var(--bg-white);
 }
 
 @media (min-width: 768px) {

@@ -36,6 +36,7 @@ export function QuotePage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const initialPlan = searchParams.get('plan') || '';
+  const initialBudget = searchParams.get('budget') || '';
 
   const matchedProjectType = useMemo(() => {
     const lower = initialPlan.toLowerCase();
@@ -51,7 +52,11 @@ export function QuotePage() {
   const [phone, setPhone] = useState('');
   const [businessName, setBusinessName] = useState('');
   const [projectType, setProjectType] = useState<string>(matchedProjectType);
-  const [budget, setBudget] = useState<string>('₹25,000–₹50,000');
+  const [budget, setBudget] = useState<string>(
+    BUDGET_OPTIONS.includes(initialBudget as (typeof BUDGET_OPTIONS)[number])
+      ? initialBudget
+      : '₹25,000–₹50,000'
+  );
   const [timeline, setTimeline] = useState<string>('Within 2–4 weeks');
   const [referenceUrl, setReferenceUrl] = useState('');
   const [description, setDescription] = useState(
