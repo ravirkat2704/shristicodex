@@ -1,0 +1,30 @@
+import { Link, useLocation } from 'react-router-dom';
+import { MessageCircle, ArrowUpRight } from 'lucide-react';
+import { buildWhatsAppUrl, DEFAULT_WHATSAPP_MESSAGE } from '../utils/whatsapp';
+
+export function MobileBottomBar() {
+  const { pathname } = useLocation();
+  const hideOnRoutes = ['/quote', '/contact'];
+
+  if (hideOnRoutes.includes(pathname)) {
+    return null;
+  }
+
+  return (
+    <div className="mobile-bottom-bar" role="region" aria-label="Quick contact actions">
+      <a
+        href={buildWhatsAppUrl(DEFAULT_WHATSAPP_MESSAGE)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mobile-bar-btn mobile-bar-wa"
+      >
+        <MessageCircle size={18} />
+        <span>WhatsApp</span>
+      </a>
+      <Link to="/quote" className="mobile-bar-btn mobile-bar-quote">
+        <span>Start a Project</span>
+        <ArrowUpRight size={18} />
+      </Link>
+    </div>
+  );
+}

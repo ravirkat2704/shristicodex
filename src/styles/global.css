@@ -1,0 +1,323 @@
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--text-primary);
+  background-color: var(--bg-white);
+  line-height: 1.62;
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-blue-deep);
+  outline-offset: 3px;
+}
+
+/* Container */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding-inline: 20px;
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding-inline: 32px;
+  }
+}
+
+/* Section spacing */
+.section {
+  padding-block: 68px;
+}
+
+@media (min-width: 768px) {
+  .section {
+    padding-block: 96px;
+  }
+}
+
+.section-dark {
+  background-color: var(--bg-void);
+  color: var(--text-on-dark);
+  position: relative;
+}
+
+.section-paper {
+  background-color: var(--bg-paper);
+  border-top: 1px solid var(--line-light);
+  border-bottom: 1px solid var(--line-light);
+}
+
+/* Subtle Architectural Grid */
+.tech-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.tech-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(21, 25, 34, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(21, 25, 34, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Typography helpers */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+}
+
+.eyebrow-dark {
+  background: rgba(200, 239, 87, 0.1);
+  color: var(--accent-lime);
+  border: 1px solid rgba(200, 239, 87, 0.28);
+}
+
+.eyebrow-light {
+  background: var(--bg-paper);
+  color: var(--text-primary);
+  border: 1px solid var(--line-light);
+}
+
+.display-xl {
+  font-size: clamp(2.45rem, 5.6vw, 4.5rem);
+  font-weight: 700;
+}
+
+.display-lg {
+  font-size: clamp(1.95rem, 3.8vw, 3.15rem);
+  font-weight: 700;
+}
+
+.display-md {
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+  font-weight: 600;
+}
+
+.text-gradient {
+  color: var(--accent-cyan);
+}
+
+.text-accent-blue {
+  color: var(--accent-blue-deep);
+}
+
+/* Crisp Studio Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 13px 22px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-out), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background: var(--accent-blue-deep);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: #1b46c7;
+  transform: translateY(-1px);
+}
+
+.btn-obsidian {
+  background: var(--bg-void);
+  color: #ffffff;
+}
+
+.btn-obsidian:hover {
+  background: #1d2433;
+  transform: translateY(-1px);
+}
+
+.btn-lime {
+  background: var(--accent-lime);
+  color: var(--bg-void);
+}
+
+.btn-lime:hover {
+  background: #d7f578;
+  transform: translateY(-1px);
+}
+
+.btn-whatsapp {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.btn-whatsapp:hover {
+  background: #15803d;
+  transform: translateY(-1px);
+}
+
+.btn-ghost-dark {
+  background: transparent;
+  color: #e2e8f0;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.btn-ghost-dark:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.36);
+  color: #ffffff;
+}
+
+.btn-ghost-light {
+  background: var(--bg-white);
+  color: var(--text-primary);
+  border-color: var(--line-light);
+}
+
+.btn-ghost-light:hover {
+  border-color: var(--text-primary);
+  background: var(--bg-paper);
+}
+
+/* Architectural Cards */
+.card-light {
+  background: var(--bg-white);
+  border: 1px solid var(--line-light);
+  border-radius: var(--radius-lg);
+  transition: transform 0.24s var(--ease-out), border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.card-light:hover {
+  transform: translateY(-3px);
+  border-color: #b8c1ce;
+  box-shadow: var(--shadow-md);
+}
+
+.card-dark {
+  background: var(--bg-dark);
+  border: 1px solid var(--line-dark);
+  border-radius: var(--radius-lg);
+  transition: transform 0.24s var(--ease-out), border-color 0.24s ease;
+}
+
+.card-dark:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+/* Ambient Pulse Dot */
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(200, 239, 87, 0.65);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 7px rgba(200, 239, 87, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(200, 239, 87, 0);
+  }
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-lime);
+  display: inline-block;
+  animation: pulse-ring 2.2s infinite;
+}
+
+/* Mobile bottom bar spacer */
+.has-mobile-bar {
+  padding-bottom: 68px;
+  background-color: var(--bg-void);
+}
+
+@media (min-width: 768px) {
+  .has-mobile-bar {
+    padding-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
