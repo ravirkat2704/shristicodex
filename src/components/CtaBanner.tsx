@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, MessageCircle } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { WhatsAppIcon } from './BrandIcons';
 import { AmbientAurora, Reveal } from './MotionPrimitives';
 import { buildWhatsAppUrl, DEFAULT_WHATSAPP_MESSAGE } from '../utils/whatsapp';
 
@@ -38,7 +39,7 @@ export function CtaBanner({
                   rel="noopener noreferrer"
                   className="btn btn-whatsapp"
                 >
-                  <MessageCircle size={17} /> Chat on WhatsApp
+                  <WhatsAppIcon size={17} /> Chat on WhatsApp
                 </a>
               </div>
             </div>

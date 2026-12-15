@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ExternalLink, MessageCircle, Monitor, Smartphone, Sparkles, ArrowUpRight } from 'lucide-react';
+import { ExternalLink, Monitor, Smartphone, Sparkles, ArrowUpRight } from 'lucide-react';
+import { WhatsAppIcon } from './BrandIcons';
 import { LIVE_SHOWCASE_SITES } from '../data/portfolio';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { Reveal } from './MotionPrimitives';
@@ -214,7 +215,7 @@ export function LiveShowcase() {
                 className="btn btn-whatsapp"
                 style={{ padding: '10px 18px', fontSize: '0.86rem' }}
               >
-                <MessageCircle size={15} /> WhatsApp
+                <WhatsAppIcon size={15} /> WhatsApp
               </a>
             </div>
           </div>

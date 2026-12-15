@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
-import { MessageCircle, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { WhatsAppIcon } from './BrandIcons';
 import { buildWhatsAppUrl, DEFAULT_WHATSAPP_MESSAGE } from '../utils/whatsapp';
 
 export function MobileBottomBar() {
@@ -18,7 +19,7 @@ export function MobileBottomBar() {
         rel="noopener noreferrer"
         className="mobile-bar-btn mobile-bar-wa"
       >
-        <MessageCircle size={18} />
+        <WhatsAppIcon size={18} />
         <span>WhatsApp</span>
       </a>
       <Link to="/quote" className="mobile-bar-btn mobile-bar-quote">

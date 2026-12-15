@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, MessageCircle } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import { WhatsAppIcon } from '../components/BrandIcons';
 import { AmbientAurora } from '../components/MotionPrimitives';
 import { usePageSeo } from '../utils/seo';
 import { buildWhatsAppUrl, DEFAULT_WHATSAPP_MESSAGE } from '../utils/whatsapp';
@@ -36,7 +37,7 @@ export function NotFoundPage() {
             rel="noopener noreferrer"
             className="btn btn-whatsapp"
           >
-            <MessageCircle size={16} /> Chat on WhatsApp
+            <WhatsAppIcon size={16} /> Chat on WhatsApp
           </a>
         </div>
       </div>

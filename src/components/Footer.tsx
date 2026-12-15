@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Mail, Phone, Clock, MessageCircle, ArrowUpRight } from 'lucide-react';
+import { Phone, Clock, ArrowUpRight } from 'lucide-react';
+import { GmailIcon, WhatsAppIcon } from './BrandIcons';
 import { SITE } from '../data/site';
 import { buildWhatsAppUrl, DEFAULT_WHATSAPP_MESSAGE } from '../utils/whatsapp';
 import { CodeAssembleSignature } from './CodeAssembleSignature';
@@ -83,7 +84,7 @@ export function Footer() {
             <h3 className="footer-heading">Get in Touch</h3>
             <ul className="footer-contact-list">
               <li>
-                <Mail size={16} />
+                <GmailIcon size={16} />
                 <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
               </li>
               <li>
@@ -91,7 +92,7 @@ export function Footer() {
                 <a href={`tel:${SITE.whatsappNumber}`}>{SITE.phoneDisplay}</a>
               </li>
               <li>
-                <MessageCircle size={16} />
+                <WhatsAppIcon size={16} />
                 <a
                   href={buildWhatsAppUrl(DEFAULT_WHATSAPP_MESSAGE)}
                   target="_blank"

@@ -1,4 +1,5 @@
-import { MessageCircle, Phone } from 'lucide-react';
+import { Phone } from 'lucide-react';
+import { WhatsAppIcon } from './BrandIcons';
 import { TEAM_MEMBERS } from '../data/site';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { Reveal } from './MotionPrimitives';
@@ -55,7 +56,7 @@ export function LeadershipSection({ dark = false }: LeadershipSectionProps) {
                 className="btn btn-whatsapp"
                 style={{ padding: '9px 16px', fontSize: '0.84rem' }}
               >
-                <MessageCircle size={15} /> Message {member.name.split(' ')[0]}
+                <WhatsAppIcon size={15} /> Message {member.name.split(' ')[0]}
               </a>
               <a
                 href={`tel:+${member.phoneDigits}`}

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Check, Code2, Globe, MessageCircle, ShoppingBag } from 'lucide-react';
+import { ArrowUpRight, Check, Code2, Globe, ShoppingBag } from 'lucide-react';
+import { WhatsAppIcon } from '../components/BrandIcons';
 import { AmbientAurora, Reveal } from '../components/MotionPrimitives';
 import { CtaBanner } from '../components/CtaBanner';
 import { SERVICES } from '../data/services';
@@ -115,7 +116,7 @@ export function ServicesPage() {
                         style={{ paddingInline: 16 }}
                         aria-label={`Chat on WhatsApp about ${service.title}`}
                       >
-                        <MessageCircle size={17} />
+                        <WhatsAppIcon size={17} />
                       </a>
                     </div>
                   </article>

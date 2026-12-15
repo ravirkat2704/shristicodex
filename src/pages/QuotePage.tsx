@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowUpRight, Clock, Mail, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, Clock, Phone, ShieldCheck } from 'lucide-react';
+import { GmailIcon, WhatsAppIcon } from '../components/BrandIcons';
 import { AmbientAurora, Reveal } from '../components/MotionPrimitives';
 import { SITE } from '../data/site';
 import { usePageSeo } from '../utils/seo';
@@ -376,7 +377,7 @@ export function QuotePage() {
                       textDecoration: 'underline',
                     }}
                   >
-                    <MessageCircle size={15} /> Send this summary on WhatsApp instead ↗
+                    <WhatsAppIcon size={15} /> Send this summary on WhatsApp instead ↗
                   </a>
                 </div>
               )}
@@ -392,7 +393,7 @@ export function QuotePage() {
                   rel="noopener noreferrer"
                   className="btn btn-whatsapp"
                 >
-                  <MessageCircle size={17} /> Prefer WhatsApp?
+                  <WhatsAppIcon size={17} /> Prefer WhatsApp?
                 </a>
               </div>
             </form>
@@ -412,7 +413,7 @@ export function QuotePage() {
                   <span>{SITE.phoneDisplay}</span>
                 </li>
                 <li>
-                  <Mail size={17} />
+                  <GmailIcon size={17} />
                   <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
                 </li>
                 <li>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowUpRight, Check, MessageCircle } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Check } from 'lucide-react';
+import { WhatsAppIcon } from '../components/BrandIcons';
 import { AmbientAurora, Reveal } from '../components/MotionPrimitives';
 import { BrowserMockup } from '../components/BrowserMockup';
 import { CtaBanner } from '../components/CtaBanner';
@@ -142,7 +143,7 @@ export function CaseStudyPage() {
                   rel="noopener noreferrer"
                   className="btn btn-whatsapp"
                 >
-                  <MessageCircle size={16} /> Discuss on WhatsApp
+                  <WhatsAppIcon size={16} /> Discuss on WhatsApp
                 </a>
               </div>
             </div>

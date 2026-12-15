@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, ArrowUpRight, MessageCircle } from 'lucide-react';
+import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { WhatsAppIcon } from './BrandIcons';
 import { NAV_LINKS, SITE } from '../data/site';
 import { buildWhatsAppUrl, DEFAULT_WHATSAPP_MESSAGE } from '../utils/whatsapp';
 
@@ -86,7 +87,7 @@ export function Navbar() {
               className="btn-nav-wa"
               aria-label="Chat on WhatsApp"
             >
-              <MessageCircle size={17} />
+              <WhatsAppIcon size={17} />
               <span className="hide-tablet">WhatsApp</span>
             </a>
             <Link to="/quote" className="btn btn-primary btn-nav-cta">
@@ -142,7 +143,7 @@ export function Navbar() {
                 className="btn btn-whatsapp"
                 style={{ width: '100%' }}
               >
-                <MessageCircle size={17} />
+                <WhatsAppIcon size={17} />
                 Chat on WhatsApp
               </a>
             </div>

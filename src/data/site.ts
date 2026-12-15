@@ -1,7 +1,7 @@
 export const SITE = {
   brandName: 'ShristiCodex',
   tagline: 'Digital Solutions',
-  domain: 'https://shristicodex.com',
+  domain: 'https://shristicodex.netlify.app',
   locale: 'en_IN',
   location: 'India',
   email: 'shristicodexpvt@gmail.com',

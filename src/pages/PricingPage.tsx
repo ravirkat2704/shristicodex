@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Check, MessageCircle } from 'lucide-react';
+import { ArrowUpRight, Check } from 'lucide-react';
+import { WhatsAppIcon } from '../components/BrandIcons';
 import { AmbientAurora, Reveal } from '../components/MotionPrimitives';
 import { CtaBanner } from '../components/CtaBanner';
 import { CARE_PLANS, CARE_POLICY_NOTES, PROJECT_PRICING } from '../data/pricing';
@@ -100,7 +101,7 @@ export function PricingPage() {
                       rel="noopener noreferrer"
                       className="btn btn-ghost-light"
                     >
-                      <MessageCircle size={16} /> Chat on WhatsApp
+                      <WhatsAppIcon size={16} /> Chat on WhatsApp
                     </a>
                   </div>
                 </div>
@@ -171,7 +172,7 @@ export function PricingPage() {
                       rel="noopener noreferrer"
                       className="btn btn-whatsapp"
                     >
-                      <MessageCircle size={16} /> Ask on WhatsApp
+                      <WhatsAppIcon size={16} /> Ask on WhatsApp
                     </a>
                   </div>
                 </div>

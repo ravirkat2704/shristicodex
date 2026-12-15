@@ -5,10 +5,10 @@ import {
   Check,
   Code2,
   Globe,
-  MessageCircle,
   Quote,
   ShoppingBag,
 } from 'lucide-react';
+import { WhatsAppIcon } from '../components/BrandIcons';
 import { Reveal } from '../components/MotionPrimitives';
 import { HeroCanvas } from '../components/HeroCanvas';
 import { BrowserMockup } from '../components/BrowserMockup';
@@ -82,7 +82,7 @@ export function HomePage() {
                   rel="noopener noreferrer"
                   className="btn btn-whatsapp"
                 >
-                  <MessageCircle size={17} /> Chat on WhatsApp
+                  <WhatsAppIcon size={17} /> Chat on WhatsApp
                 </a>
                 <Link to="/work" className="btn btn-ghost-dark">
                   View Work

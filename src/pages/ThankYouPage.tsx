@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, MessageCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { WhatsAppIcon } from '../components/BrandIcons';
 import { AmbientAurora, Reveal } from '../components/MotionPrimitives';
 import { SITE } from '../data/site';
 import { usePageSeo } from '../utils/seo';
@@ -56,7 +57,7 @@ export function ThankYouPage() {
                 rel="noopener noreferrer"
                 className="btn btn-whatsapp"
               >
-                <MessageCircle size={17} /> Send summary on WhatsApp too ↗
+                <WhatsAppIcon size={17} /> Send summary on WhatsApp too ↗
               </a>
               <Link to="/" className="btn btn-ghost-dark">
                 <ArrowLeft size={16} /> Back to Home
