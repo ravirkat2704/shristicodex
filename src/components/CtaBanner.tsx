@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { WhatsAppIcon } from './BrandIcons';
 import { AmbientAurora, Reveal } from './MotionPrimitives';
+import { useApp } from '../context/AppContext';
 import { buildWhatsAppUrl, DEFAULT_WHATSAPP_MESSAGE } from '../utils/whatsapp';
 
 interface CtaBannerProps {
@@ -11,12 +12,9 @@ interface CtaBannerProps {
   whatsappText?: string;
 }
 
-export function CtaBanner({
-  eyebrow = 'Ready when you are',
-  title = 'Have an idea or a workflow bottleneck?',
-  description = 'Share what you are trying to build. We will respond with clear questions, an honest feasibility check, and a structured plan.',
-  whatsappText = DEFAULT_WHATSAPP_MESSAGE,
-}: CtaBannerProps) {
+export function CtaBanner({ eyebrow, title, description, whatsappText = DEFAULT_WHATSAPP_MESSAGE }: CtaBannerProps) {
+  const { t } = useApp();
+
   return (
     <section className="section">
       <div className="container">
@@ -24,14 +22,14 @@ export function CtaBanner({
           <div className="cta-banner tech-grid">
             <AmbientAurora variant="cta" />
             <div className="cta-banner-content">
-              <span className="eyebrow eyebrow-dark">{eyebrow}</span>
+              <span className="eyebrow eyebrow-dark">{eyebrow ?? t.ctaBanner.eyebrow}</span>
               <h2 className="display-lg" style={{ color: '#ffffff', marginTop: 16 }}>
-                {title}
+                {title ?? t.ctaBanner.title}
               </h2>
-              <p className="cta-banner-desc">{description}</p>
+              <p className="cta-banner-desc">{description ?? t.ctaBanner.description}</p>
               <div className="cta-banner-actions">
                 <Link to="/quote" className="btn btn-primary">
-                  Start a Project <ArrowUpRight size={17} />
+                  {t.nav.startProject} <ArrowUpRight size={17} />
                 </Link>
                 <a
                   href={buildWhatsAppUrl(whatsappText)}
@@ -39,7 +37,7 @@ export function CtaBanner({
                   rel="noopener noreferrer"
                   className="btn btn-whatsapp"
                 >
-                  <WhatsAppIcon size={17} /> Chat on WhatsApp
+                  <WhatsAppIcon size={17} /> {t.nav.chatOnWhatsapp}
                 </a>
               </div>
             </div>

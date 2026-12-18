@@ -6,10 +6,12 @@ import { BrowserMockup } from '../components/BrowserMockup';
 import { LiveShowcase } from '../components/LiveShowcase';
 import { CtaBanner } from '../components/CtaBanner';
 import { CASE_STUDIES, PORTFOLIO_CATEGORIES, type PortfolioCategory } from '../data/portfolio';
+import { useApp } from '../context/AppContext';
 import { usePageSeo } from '../utils/seo';
 
 export function WorkPage() {
   const [selectedCategory, setSelectedCategory] = useState<'All' | PortfolioCategory>('All');
+  const { t } = useApp();
 
   usePageSeo({
     title: 'Selected Work & Case Studies',
@@ -30,14 +32,12 @@ export function WorkPage() {
         <div className="container">
           <div className="page-hero-inner">
             <Reveal>
-              <span className="eyebrow eyebrow-dark">Portfolio</span>
+              <span className="eyebrow eyebrow-dark">{t.pages.work.eyebrow}</span>
               <h1 className="display-xl" style={{ marginTop: 18, color: '#ffffff' }}>
-                Work built for <span className="text-gradient">clarity and conversion.</span>
+                {t.pages.work.titlePrefix}
+                <span className="text-gradient">{t.pages.work.titleAccent}</span>
               </h1>
-              <p className="page-hero-lead">
-                From destination discovery and e-commerce storefronts to inventory and operations dashboards—every
-                project is structured around real business workflows.
-              </p>
+              <p className="page-hero-lead">{t.pages.work.lead}</p>
             </Reveal>
           </div>
         </div>
@@ -47,13 +47,12 @@ export function WorkPage() {
         <div className="container">
           <div className="section-header">
             <Reveal>
-              <span className="eyebrow eyebrow-dark">Live Website Previews</span>
+              <span className="eyebrow eyebrow-dark">{t.sections.liveEyebrow}</span>
               <h2 className="display-lg" style={{ marginTop: 14, color: '#ffffff' }}>
-                Try our live builds directly below.
+                {t.pages.work.liveTitle}
               </h2>
-              <p className="section-desc" style={{ color: '#cbd5e1' }}>
-                Switch between Aurelle Cafe, Vayra Fashion, and Sip &amp; Crumb—and toggle Desktop or Mobile view to
-                see how this type of site can work for your business.
+              <p className="section-desc" style={{ color: 'var(--text-on-dark-muted)' }}>
+                {t.pages.work.liveDesc}
               </p>
             </Reveal>
           </div>
@@ -65,9 +64,9 @@ export function WorkPage() {
         <div className="container">
           <div className="section-header">
             <Reveal>
-              <span className="eyebrow eyebrow-light">Case Studies</span>
+              <span className="eyebrow eyebrow-light">{t.pages.work.caseStudiesEyebrow}</span>
               <h2 className="display-lg" style={{ marginTop: 14 }}>
-                Systems &amp; Platforms
+                {t.pages.work.caseStudiesTitle}
               </h2>
             </Reveal>
           </div>
@@ -110,7 +109,7 @@ export function WorkPage() {
                       ))}
                     </div>
                     <Link to={`/work/${study.slug}`} className="portfolio-link">
-                      Explore Case Study <ArrowRight size={15} />
+                      {t.pages.work.exploreCaseStudy} <ArrowRight size={15} />
                     </Link>
                   </div>
                 </article>
@@ -120,10 +119,7 @@ export function WorkPage() {
         </div>
       </section>
 
-      <CtaBanner
-        title="Want a similar system tailored to your business?"
-        description="Share your requirements and we will outline a clear scope, timeline, and custom quote."
-      />
+      <CtaBanner title={t.pages.work.ctaTitle} description={t.pages.work.ctaDesc} />
     </>
   );
 }

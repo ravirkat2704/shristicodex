@@ -4,6 +4,7 @@ import { ArrowUpRight, Clock, Phone, ShieldCheck } from 'lucide-react';
 import { GmailIcon, WhatsAppIcon } from '../components/BrandIcons';
 import { AmbientAurora, Reveal } from '../components/MotionPrimitives';
 import { SITE } from '../data/site';
+import { useApp } from '../context/AppContext';
 import { usePageSeo } from '../utils/seo';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 
@@ -34,6 +35,7 @@ function countWords(text: string): number {
 }
 
 export function QuotePage() {
+  const { t } = useApp();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const initialPlan = searchParams.get('plan') || '';
@@ -157,14 +159,12 @@ export function QuotePage() {
         <div className="container">
           <div className="page-hero-inner">
             <Reveal>
-              <span className="eyebrow eyebrow-dark">Start a Project</span>
+              <span className="eyebrow eyebrow-dark">{t.forms.quoteHeroEyebrow}</span>
               <h1 className="display-xl" style={{ marginTop: 18, color: '#ffffff' }}>
-                Tell us what you are <span className="text-gradient">building.</span>
+                {t.forms.quoteHeroTitlePrefix}
+                <span className="text-gradient">{t.forms.quoteHeroTitleAccent}</span>
               </h1>
-              <p className="page-hero-lead">
-                Share a few details below. We review every enquiry personally and respond with clear next steps—no
-                automated sales spam.
-              </p>
+              <p className="page-hero-lead">{t.forms.quoteHeroLead}</p>
             </Reveal>
           </div>
         </div>
@@ -175,13 +175,13 @@ export function QuotePage() {
           <div className="form-layout">
             <form className="form-card" onSubmit={handleSubmit}>
               <h2 className="display-md" style={{ marginBottom: 22 }}>
-                Project Quote Request
+                {t.forms.quoteFormTitle}
               </h2>
 
               <div className="form-grid form-grid-2">
                 <div className="field-group">
                   <label htmlFor="quote-name" className="field-label">
-                    Your Name *
+                    {t.forms.nameLabel}
                   </label>
                   <input
                     id="quote-name"
@@ -196,7 +196,7 @@ export function QuotePage() {
 
                 <div className="field-group">
                   <label htmlFor="quote-email" className="field-label">
-                    Email Address *
+                    {t.forms.emailLabel}
                   </label>
                   <input
                     id="quote-email"
@@ -211,7 +211,7 @@ export function QuotePage() {
 
                 <div className="field-group">
                   <label htmlFor="quote-phone" className="field-label">
-                    Phone / WhatsApp Number *
+                    {t.forms.phoneLabel}
                   </label>
                   <input
                     id="quote-phone"
@@ -226,7 +226,7 @@ export function QuotePage() {
 
                 <div className="field-group">
                   <label htmlFor="quote-business" className="field-label">
-                    Business / Brand Name
+                    {t.forms.businessLabel}
                   </label>
                   <input
                     id="quote-business"
@@ -240,7 +240,7 @@ export function QuotePage() {
 
                 <div className="field-group">
                   <label htmlFor="quote-type" className="field-label">
-                    Project Type *
+                    {t.forms.projectTypeLabel}
                   </label>
                   <select
                     id="quote-type"
@@ -258,7 +258,7 @@ export function QuotePage() {
 
                 <div className="field-group">
                   <label htmlFor="quote-budget" className="field-label">
-                    Estimated Budget *
+                    {t.forms.budgetLabel}
                   </label>
                   <select
                     id="quote-budget"
@@ -276,7 +276,7 @@ export function QuotePage() {
 
                 <div className="field-group">
                   <label htmlFor="quote-timeline" className="field-label">
-                    Target Timeline
+                    {t.forms.timelineLabel}
                   </label>
                   <select
                     id="quote-timeline"
@@ -294,7 +294,7 @@ export function QuotePage() {
 
                 <div className="field-group">
                   <label htmlFor="quote-ref" className="field-label">
-                    Reference Website URL (Optional)
+                    {t.forms.referenceLabel}
                   </label>
                   <input
                     id="quote-ref"
@@ -310,7 +310,7 @@ export function QuotePage() {
               <div className="field-group" style={{ marginTop: 18 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <label htmlFor="quote-desc" className="field-label">
-                    Project Description *
+                    {t.forms.descriptionLabel}
                   </label>
                   <span
                     style={{
@@ -352,11 +352,10 @@ export function QuotePage() {
                   onChange={(e) => setConsent(e.target.checked)}
                 />
                 <span>
-                  I agree to ShristiCodex using these details to respond to my enquiry in accordance with the{' '}
-                  <Link to="/privacy-policy" style={{ color: 'var(--accent-blue-deep)', textDecoration: 'underline' }}>
-                    Privacy Policy
+                  {t.forms.consentText}{' '}
+                  <Link to="/privacy-policy" style={{ color: 'var(--accent-cyan)', textDecoration: 'underline' }}>
+                    {t.footer.privacy}
                   </Link>
-                  .
                 </span>
               </label>
 
@@ -384,7 +383,7 @@ export function QuotePage() {
 
               <div style={{ marginTop: 24, display: 'flex', flexWrap: 'wrap', gap: 12 }}>
                 <button type="submit" className="btn btn-primary" disabled={submitting}>
-                  {submitting ? 'Sending Enquiry...' : 'Submit Project Enquiry'}
+                  {submitting ? t.forms.sending : t.forms.submitQuote}
                   <ArrowUpRight size={17} />
                 </button>
                 <a
@@ -393,19 +392,17 @@ export function QuotePage() {
                   rel="noopener noreferrer"
                   className="btn btn-whatsapp"
                 >
-                  <WhatsAppIcon size={17} /> Prefer WhatsApp?
+                  <WhatsAppIcon size={17} /> {t.forms.preferWhatsapp}
                 </a>
               </div>
             </form>
 
             <aside className="sidebar-info-card">
-              <span className="eyebrow eyebrow-dark">Direct Channels</span>
+              <span className="eyebrow eyebrow-dark">{t.footer.getInTouch}</span>
               <h3 className="display-md" style={{ color: '#ffffff', marginTop: 14, marginBottom: 12 }}>
-                Need a quicker answer?
+                {t.forms.directTitle}
               </h3>
-              <p style={{ color: '#cbd5e1', fontSize: '0.94rem', marginBottom: 24 }}>
-                If you prefer a quick conversation before filling out a form, reach us directly on WhatsApp or email.
-              </p>
+              <p style={{ color: '#cbd5e1', fontSize: '0.94rem', marginBottom: 24 }}>{t.forms.directDesc}</p>
 
               <ul className="footer-contact-list" style={{ marginBottom: 24 }}>
                 <li>
@@ -436,10 +433,7 @@ export function QuotePage() {
                 }}
               >
                 <ShieldCheck size={20} color="#c8ef57" style={{ flexShrink: 0, marginTop: 2 }} />
-                <div style={{ fontSize: '0.85rem', color: '#cbd5e1' }}>
-                  <strong>Zero obligation:</strong> Your project details stay confidential and are used solely to
-                  prepare your scope and quote.
-                </div>
+                <div style={{ fontSize: '0.85rem', color: '#cbd5e1' }}>{t.forms.zeroObligation}</div>
               </div>
             </aside>
           </div>

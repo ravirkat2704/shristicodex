@@ -2,11 +2,13 @@ import { Link } from 'react-router-dom';
 import { Phone, Clock, ArrowUpRight } from 'lucide-react';
 import { GmailIcon, WhatsAppIcon } from './BrandIcons';
 import { SITE } from '../data/site';
+import { useApp } from '../context/AppContext';
 import { buildWhatsAppUrl, DEFAULT_WHATSAPP_MESSAGE } from '../utils/whatsapp';
 import { CodeAssembleSignature } from './CodeAssembleSignature';
 
 export function Footer() {
   const year = new Date().getFullYear();
+  const { t } = useApp();
 
   return (
     <footer className="site-footer">
@@ -22,66 +24,65 @@ export function Footer() {
                 height={38}
               />
               <div className="brand-text">
-                <span className="brand-name">{SITE.brandName}</span>
+                <span className="brand-name" style={{ color: '#fafafa' }}>
+                  {SITE.brandName}
+                </span>
                 <span className="brand-tagline">{SITE.tagline}</span>
               </div>
             </Link>
-            <p className="footer-desc">
-              We design and build business websites, web applications, and e-commerce solutions around how your
-              business works. Clear requirements first.
-            </p>
+            <p className="footer-desc">{t.footer.desc}</p>
             <div className="footer-badges">
               <span className="footer-pill">
-                <span className="live-dot" /> Accepting New Projects
+                <span className="live-dot" /> {t.footer.accepting}
               </span>
               <span className="footer-pill">India (en-IN)</span>
             </div>
           </div>
 
           <div>
-            <h3 className="footer-heading">Solutions</h3>
+            <h3 className="footer-heading">{t.footer.solutions}</h3>
             <ul className="footer-list">
               <li>
-                <Link to="/services">Business Websites</Link>
+                <Link to="/services">{t.services.websites.title}</Link>
               </li>
               <li>
-                <Link to="/services">Web Applications</Link>
+                <Link to="/services">{t.services.webApps.title}</Link>
               </li>
               <li>
-                <Link to="/services">E-Commerce Solutions</Link>
+                <Link to="/services">{t.services.ecommerce.title}</Link>
               </li>
               <li>
-                <Link to="/pricing">Annual Website Care</Link>
+                <Link to="/pricing">{t.nav.pricing}</Link>
               </li>
               <li>
-                <Link to="/work">Selected Work</Link>
+                <Link to="/work">{t.nav.work}</Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h3 className="footer-heading">Company</h3>
+            <h3 className="footer-heading">{t.footer.company}</h3>
             <ul className="footer-list">
               <li>
-                <Link to="/process">Our Process</Link>
+                <Link to="/process">{t.nav.process}</Link>
               </li>
               <li>
-                <Link to="/about">About ShristiCodex</Link>
+                <Link to="/about">{t.nav.about}</Link>
               </li>
               <li>
-                <Link to="/faq">FAQs</Link>
+                <Link to="/faq">{t.nav.faq}</Link>
               </li>
               <li>
-                <Link to="/quote">Request a Quote</Link>
+                <Link to="/quote">{t.nav.startProject}</Link>
               </li>
               <li>
-                <Link to="/contact">Contact Us</Link>
+                <Link to="/contact">{t.nav.contact}</Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h3 className="footer-heading">Get in Touch</h3>
+            <h3 className="footer-heading">{t.footer.getInTouch}</h3>
             <ul className="footer-contact-list">
               <li>
                 <GmailIcon size={16} />
@@ -98,7 +99,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Chat on WhatsApp <ArrowUpRight size={13} style={{ display: 'inline' }} />
+                  {t.nav.chatOnWhatsapp} <ArrowUpRight size={13} style={{ display: 'inline' }} />
                 </a>
               </li>
               <li>
@@ -113,10 +114,12 @@ export function Footer() {
         <CodeAssembleSignature />
 
         <div className="footer-bottom">
-          <p>© {year} {SITE.brandName}. All rights reserved.</p>
+          <p>
+            © {year} {SITE.brandName}. {t.footer.rights}
+          </p>
           <div className="footer-legal">
-            <Link to="/privacy-policy">Privacy Policy</Link>
-            <Link to="/terms">Terms of Service</Link>
+            <Link to="/privacy-policy">{t.footer.privacy}</Link>
+            <Link to="/terms">{t.footer.terms}</Link>
           </div>
         </div>
       </div>

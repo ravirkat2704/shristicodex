@@ -3,6 +3,7 @@ import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { WhatsAppIcon } from '../components/BrandIcons';
 import { AmbientAurora, Reveal } from '../components/MotionPrimitives';
 import { SITE } from '../data/site';
+import { useApp } from '../context/AppContext';
 import { usePageSeo } from '../utils/seo';
 import { buildWhatsAppUrl, DEFAULT_WHATSAPP_MESSAGE } from '../utils/whatsapp';
 
@@ -16,6 +17,7 @@ export function ThankYouPage() {
   const location = useLocation();
   const state = (location.state as ThankYouState | null) ?? {};
   const waUrl = state.whatsappUrl || buildWhatsAppUrl(DEFAULT_WHATSAPP_MESSAGE);
+  const { t } = useApp();
 
   usePageSeo({
     title: 'Thank You — Enquiry Received',
@@ -34,33 +36,28 @@ export function ThankYouPage() {
               maxWidth: 640,
               margin: '0 auto',
               textAlign: 'center',
-              background: 'rgba(18, 23, 34, 0.85)',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
+              background: 'var(--bg-card)',
+              border: '1px solid var(--line-light)',
               borderRadius: 'var(--radius-lg)',
               padding: '44px 28px',
-              backdropFilter: 'blur(18px)',
             }}
           >
-            <CheckCircle2 size={48} color="#c8ef57" style={{ margin: '0 auto 18px' }} />
-            <h1 className="display-lg" style={{ color: '#ffffff' }}>
-              Thank you{state.name ? `, ${state.name}` : ''}!
+            <CheckCircle2 size={48} color="#4ade80" style={{ margin: '0 auto 18px' }} />
+            <h1 className="display-lg" style={{ color: 'var(--text-primary)' }}>
+              {t.pages.thankYou.title}
+              {state.name ? `, ${state.name}` : ''}!
             </h1>
-            <p style={{ color: '#cbd5e1', marginTop: 14, fontSize: '1.05rem' }}>
-              We have received your {state.formType === 'contact' ? 'message' : 'project enquiry'} and will review it
-              shortly during our business hours ({SITE.businessHours}).
+            <p style={{ color: 'var(--text-muted)', marginTop: 14, fontSize: '1.05rem' }}>
+              {state.formType === 'contact' ? t.pages.thankYou.bodyContact : t.pages.thankYou.bodyQuote} (
+              {SITE.businessHours}).
             </p>
 
             <div style={{ marginTop: 28, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12 }}>
-              <a
-                href={waUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-whatsapp"
-              >
-                <WhatsAppIcon size={17} /> Send summary on WhatsApp too ↗
+              <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp">
+                <WhatsAppIcon size={17} /> {t.pages.thankYou.sendWhatsapp}
               </a>
-              <Link to="/" className="btn btn-ghost-dark">
-                <ArrowLeft size={16} /> Back to Home
+              <Link to="/" className="btn btn-ghost-light">
+                <ArrowLeft size={16} /> {t.pages.thankYou.backHome}
               </Link>
             </div>
           </div>

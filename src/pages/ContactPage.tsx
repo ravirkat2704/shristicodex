@@ -4,6 +4,7 @@ import { ArrowUpRight, Clock, Phone } from 'lucide-react';
 import { GmailIcon, WhatsAppIcon } from '../components/BrandIcons';
 import { AmbientAurora, Reveal } from '../components/MotionPrimitives';
 import { SITE } from '../data/site';
+import { useApp } from '../context/AppContext';
 import { usePageSeo } from '../utils/seo';
 import { buildWhatsAppUrl, DEFAULT_WHATSAPP_MESSAGE } from '../utils/whatsapp';
 
@@ -15,6 +16,7 @@ const ENQUIRY_TYPES = [
 ] as const;
 
 export function ContactPage() {
+  const { t } = useApp();
   const navigate = useNavigate();
 
   const [name, setName] = useState('');
@@ -102,14 +104,12 @@ export function ContactPage() {
         <div className="container">
           <div className="page-hero-inner">
             <Reveal>
-              <span className="eyebrow eyebrow-dark">Contact Us</span>
+              <span className="eyebrow eyebrow-dark">{t.forms.contactHeroEyebrow}</span>
               <h1 className="display-xl" style={{ marginTop: 18, color: '#ffffff' }}>
-                Let’s start a <span className="text-gradient">conversation.</span>
+                {t.forms.contactHeroTitlePrefix}
+                <span className="text-gradient">{t.forms.contactHeroTitleAccent}</span>
               </h1>
-              <p className="page-hero-lead">
-                Have a question about a website, custom web application, or Annual Website Care? Reach out by form,
-                email, or WhatsApp.
-              </p>
+              <p className="page-hero-lead">{t.forms.contactHeroLead}</p>
             </Reveal>
           </div>
         </div>
@@ -120,13 +120,13 @@ export function ContactPage() {
           <div className="form-layout">
             <form className="form-card" onSubmit={handleSubmit}>
               <h2 className="display-md" style={{ marginBottom: 22 }}>
-                Send a Message
+                {t.forms.contactFormTitle}
               </h2>
 
               <div className="form-grid form-grid-2">
                 <div className="field-group">
                   <label htmlFor="contact-name" className="field-label">
-                    Your Name *
+                    {t.forms.nameLabel}
                   </label>
                   <input
                     id="contact-name"
@@ -141,7 +141,7 @@ export function ContactPage() {
 
                 <div className="field-group">
                   <label htmlFor="contact-email" className="field-label">
-                    Email Address *
+                    {t.forms.emailLabel}
                   </label>
                   <input
                     id="contact-email"
@@ -156,7 +156,7 @@ export function ContactPage() {
 
                 <div className="field-group">
                   <label htmlFor="contact-phone" className="field-label">
-                    Phone / WhatsApp *
+                    {t.forms.phoneLabel}
                   </label>
                   <input
                     id="contact-phone"
@@ -171,7 +171,7 @@ export function ContactPage() {
 
                 <div className="field-group">
                   <label htmlFor="contact-type" className="field-label">
-                    Enquiry Type *
+                    {t.forms.enquiryTypeLabel}
                   </label>
                   <select
                     id="contact-type"
@@ -190,7 +190,7 @@ export function ContactPage() {
 
               <div className="field-group" style={{ marginTop: 18 }}>
                 <label htmlFor="contact-subject" className="field-label">
-                  Subject *
+                  {t.forms.subjectLabel}
                 </label>
                 <input
                   id="contact-subject"
@@ -205,7 +205,7 @@ export function ContactPage() {
 
               <div className="field-group" style={{ marginTop: 18 }}>
                 <label htmlFor="contact-message" className="field-label">
-                  Message *
+                  {t.forms.messageLabel}
                 </label>
                 <textarea
                   id="contact-message"
@@ -236,11 +236,10 @@ export function ContactPage() {
                   onChange={(e) => setConsent(e.target.checked)}
                 />
                 <span>
-                  I agree to ShristiCodex using these details to respond to my message as described in the{' '}
-                  <Link to="/privacy-policy" style={{ color: 'var(--accent-blue-deep)', textDecoration: 'underline' }}>
-                    Privacy Policy
+                  {t.forms.consentText}{' '}
+                  <Link to="/privacy-policy" style={{ color: 'var(--accent-cyan)', textDecoration: 'underline' }}>
+                    {t.footer.privacy}
                   </Link>
-                  .
                 </span>
               </label>
 
@@ -268,7 +267,7 @@ export function ContactPage() {
 
               <div style={{ marginTop: 24, display: 'flex', flexWrap: 'wrap', gap: 12 }}>
                 <button type="submit" className="btn btn-primary" disabled={submitting}>
-                  {submitting ? 'Sending Message...' : 'Send Message'}
+                  {submitting ? t.forms.sending : t.forms.sendMessage}
                   <ArrowUpRight size={17} />
                 </button>
                 <a
@@ -277,7 +276,7 @@ export function ContactPage() {
                   rel="noopener noreferrer"
                   className="btn btn-whatsapp"
                 >
-                  <WhatsAppIcon size={17} /> Chat on WhatsApp
+                  <WhatsAppIcon size={17} /> {t.nav.chatOnWhatsapp}
                 </a>
               </div>
             </form>

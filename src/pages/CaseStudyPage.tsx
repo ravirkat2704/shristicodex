@@ -6,6 +6,7 @@ import { AmbientAurora, Reveal } from '../components/MotionPrimitives';
 import { BrowserMockup } from '../components/BrowserMockup';
 import { CtaBanner } from '../components/CtaBanner';
 import { CASE_STUDIES } from '../data/portfolio';
+import { useApp } from '../context/AppContext';
 import { usePageSeo } from '../utils/seo';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { NotFoundPage } from './NotFoundPage';
@@ -14,6 +15,7 @@ export function CaseStudyPage() {
   const { slug } = useParams<{ slug: string }>();
   const study = CASE_STUDIES.find((item) => item.slug === slug);
   const [activeIndex, setActiveIndex] = useState(0);
+  const { t } = useApp();
 
   usePageSeo({
     title: study ? `${study.title} — Case Study` : 'Case Study Not Found',
@@ -47,12 +49,12 @@ export function CaseStudyPage() {
                 marginBottom: 24,
               }}
             >
-              <ArrowLeft size={16} /> Back to Selected Work
+              <ArrowLeft size={16} /> {t.pages.work.backToWork}
             </Link>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
               <span className="eyebrow eyebrow-dark">{study.category}</span>
               <span className="footer-pill">{study.clientType}</span>
-              <span className="footer-pill">Timeline: {study.timeline}</span>
+              <span className="footer-pill">{study.timeline}</span>
             </div>
             <h1 className="display-xl" style={{ marginTop: 18, color: '#ffffff' }}>
               {study.title}
@@ -71,7 +73,6 @@ export function CaseStudyPage() {
         </div>
       </section>
 
-      {/* Interactive Screen Switcher */}
       <section className="section">
         <div className="container">
           <Reveal>
@@ -105,7 +106,7 @@ export function CaseStudyPage() {
             <Reveal>
               <div className="card-light" style={{ padding: 28, height: '100%' }}>
                 <h2 className="display-md" style={{ marginBottom: 12 }}>
-                  The Challenge
+                  {t.pages.work.challenge}
                 </h2>
                 <p style={{ color: 'var(--text-muted)' }}>{study.challenge}</p>
               </div>
@@ -113,7 +114,7 @@ export function CaseStudyPage() {
             <Reveal delay={0.08}>
               <div className="card-light" style={{ padding: 28, height: '100%' }}>
                 <h2 className="display-md" style={{ marginBottom: 12 }}>
-                  The Solution
+                  {t.pages.work.solution}
                 </h2>
                 <p style={{ color: 'var(--text-muted)' }}>{study.solution}</p>
               </div>
@@ -123,7 +124,7 @@ export function CaseStudyPage() {
           <Reveal delay={0.1}>
             <div className="card-light" style={{ padding: 28, marginTop: 24 }}>
               <h2 className="display-md" style={{ marginBottom: 16 }}>
-                Key Capabilities Delivered
+                {t.pages.work.capabilities}
               </h2>
               <ul className="check-list">
                 {study.highlights.map((item) => (
@@ -135,7 +136,7 @@ export function CaseStudyPage() {
               </ul>
               <div style={{ marginTop: 24, display: 'flex', flexWrap: 'wrap', gap: 12 }}>
                 <Link to="/quote" className="btn btn-primary">
-                  Request a Similar Build <ArrowUpRight size={16} />
+                  {t.pages.work.requestSimilar} <ArrowUpRight size={16} />
                 </Link>
                 <a
                   href={buildWhatsAppUrl(waMessage)}
@@ -143,7 +144,7 @@ export function CaseStudyPage() {
                   rel="noopener noreferrer"
                   className="btn btn-whatsapp"
                 >
-                  <WhatsAppIcon size={16} /> Discuss on WhatsApp
+                  <WhatsAppIcon size={16} /> {t.pages.work.discussWhatsapp}
                 </a>
               </div>
             </div>

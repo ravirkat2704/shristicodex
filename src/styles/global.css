@@ -32,7 +32,7 @@ h5,
 h6 {
   font-family: var(--font-display);
   letter-spacing: -0.04em;
-  line-height: 1.04;
+  line-height: 1.03;
   margin: 0;
 }
 
@@ -58,7 +58,7 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-blue-deep);
+  outline: 2px solid var(--accent-signal);
   outline-offset: 3px;
 }
 
@@ -102,19 +102,19 @@ textarea {
   border-bottom: 1px solid var(--line-light);
 }
 
-/* Subtle Architectural Grid */
+/* Hardware-Lab Hairline Grid */
 .tech-grid {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 56px 56px;
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
 .tech-grid-light {
   background-image:
-    linear-gradient(to right, rgba(21, 25, 34, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(21, 25, 34, 0.035) 1px, transparent 1px);
-  background-size: 56px 56px;
+    linear-gradient(to right, rgba(17, 17, 17, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
 /* Typography helpers */
@@ -122,29 +122,35 @@ textarea {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.74rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   padding: 5px 12px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
 }
 
 .eyebrow-dark {
-  background: rgba(200, 239, 87, 0.1);
-  color: var(--accent-lime);
-  border: 1px solid rgba(200, 239, 87, 0.28);
+  background: rgba(226, 183, 91, 0.14);
+  color: var(--accent-cyan);
+  border: 1px solid rgba(226, 183, 91, 0.35);
 }
 
 .eyebrow-light {
-  background: var(--bg-paper);
-  color: var(--text-primary);
-  border: 1px solid var(--line-light);
+  background: rgba(226, 183, 91, 0.14);
+  color: var(--accent-cyan);
+  border: 1px solid rgba(226, 183, 91, 0.32);
+}
+
+[data-theme='light'] .eyebrow-light {
+  background: #ffffff;
+  color: #0f2d5c;
+  border-color: var(--line-light);
 }
 
 .display-xl {
-  font-size: clamp(2.45rem, 5.6vw, 4.5rem);
+  font-size: clamp(2.5rem, 5.8vw, 4.75rem);
   font-weight: 700;
 }
 
@@ -163,10 +169,10 @@ textarea {
 }
 
 .text-accent-blue {
-  color: var(--accent-blue-deep);
+  color: var(--accent-signal);
 }
 
-/* Crisp Studio Buttons */
+/* Tactile Hardware-Lab Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -187,12 +193,17 @@ textarea {
 }
 
 .btn-primary {
-  background: var(--accent-blue-deep);
-  color: #ffffff;
+  background: var(--accent-signal);
+  color: #0a1628;
+  font-weight: 700;
+}
+
+[data-theme='light'] .btn-primary {
+  color: #faf7f2;
 }
 
 .btn-primary:hover {
-  background: #1b46c7;
+  background: var(--accent-signal-hover);
   transform: translateY(-1px);
 }
 
@@ -202,17 +213,17 @@ textarea {
 }
 
 .btn-obsidian:hover {
-  background: #1d2433;
+  background: #242422;
   transform: translateY(-1px);
 }
 
 .btn-lime {
-  background: var(--accent-lime);
-  color: var(--bg-void);
+  background: var(--accent-signal);
+  color: #ffffff;
 }
 
 .btn-lime:hover {
-  background: #d7f578;
+  background: var(--accent-signal-hover);
   transform: translateY(-1px);
 }
 
@@ -228,18 +239,18 @@ textarea {
 
 .btn-ghost-dark {
   background: transparent;
-  color: #e2e8f0;
-  border-color: rgba(255, 255, 255, 0.2);
+  color: #e5e5df;
+  border-color: var(--line-dark);
 }
 
 .btn-ghost-dark:hover {
   background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.36);
+  border-color: #555550;
   color: #ffffff;
 }
 
 .btn-ghost-light {
-  background: var(--bg-white);
+  background: var(--bg-card);
   color: var(--text-primary);
   border-color: var(--line-light);
 }
@@ -249,9 +260,9 @@ textarea {
   background: var(--bg-paper);
 }
 
-/* Architectural Cards */
+/* Bento & Spotlight Cards */
 .card-light {
-  background: var(--bg-white);
+  background: var(--bg-card);
   border: 1px solid var(--line-light);
   border-radius: var(--radius-lg);
   transition: transform 0.24s var(--ease-out), border-color 0.24s ease, box-shadow 0.24s ease;
@@ -259,7 +270,7 @@ textarea {
 
 .card-light:hover {
   transform: translateY(-3px);
-  border-color: #b8c1ce;
+  border-color: #9e9e96;
   box-shadow: var(--shadow-md);
 }
 
@@ -272,22 +283,22 @@ textarea {
 
 .card-dark:hover {
   transform: translateY(-3px);
-  border-color: rgba(255, 255, 255, 0.24);
+  border-color: #555550;
 }
 
-/* Ambient Pulse Dot */
+/* Status Pulse Dot */
 @keyframes pulse-ring {
   0% {
     transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(200, 239, 87, 0.65);
+    box-shadow: 0 0 0 0 rgba(255, 77, 0, 0.6);
   }
   70% {
     transform: scale(1);
-    box-shadow: 0 0 0 7px rgba(200, 239, 87, 0);
+    box-shadow: 0 0 0 7px rgba(255, 77, 0, 0);
   }
   100% {
     transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(200, 239, 87, 0);
+    box-shadow: 0 0 0 0 rgba(255, 77, 0, 0);
   }
 }
 
@@ -295,7 +306,7 @@ textarea {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--accent-lime);
+  background: var(--accent-signal);
   display: inline-block;
   animation: pulse-ring 2.2s infinite;
 }
@@ -304,12 +315,6 @@ textarea {
 .has-mobile-bar {
   padding-bottom: 0;
   background-color: var(--bg-white);
-}
-
-@media (min-width: 768px) {
-  .has-mobile-bar {
-    padding-bottom: 0;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

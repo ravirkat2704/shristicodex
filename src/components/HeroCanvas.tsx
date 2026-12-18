@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useApp } from '../context/AppContext';
 
 interface Particle {
   x: number;
@@ -9,10 +10,9 @@ interface Particle {
   color: string;
 }
 
-const COLORS = ['#5b7cff', '#42d9ff', '#c8ef57', '#94a3b8'];
-
 export function HeroCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { theme } = useApp();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -20,6 +20,14 @@ export function HeroCanvas() {
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    const colors =
+      theme === 'dark'
+        ? ['#3b82f6', '#22d3ee', '#a3e635', '#71717a']
+        : ['#2563eb', '#111114', '#71717a', '#0284c7'];
+
+    const lineRgb = theme === 'dark' ? '59, 130, 246' : '17, 17, 20';
+    const pointerRgb = theme === 'dark' ? '34, 211, 238' : '37, 99, 235';
 
     const prefersReducedMotion =
       typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -41,7 +49,7 @@ export function HeroCanvas() {
         vx: (Math.random() - 0.5) * (isMobile ? 0.35 : 0.48),
         vy: (Math.random() - 0.5) * (isMobile ? 0.35 : 0.48),
         radius: i % 7 === 0 ? 2.4 : 1.6,
-        color: COLORS[i % COLORS.length],
+        color: colors[i % colors.length],
       }));
     }
 
@@ -84,15 +92,14 @@ export function HeroCanvas() {
           }
         }
 
-        // Draw connections
         for (let j = i + 1; j < particles.length; j++) {
           const q = particles[j];
           const dx = p.x - q.x;
           const dy = p.y - q.y;
           const dist = Math.hypot(dx, dy);
           if (dist < linkDist) {
-            const alpha = (1 - dist / linkDist) * 0.28;
-            ctx.strokeStyle = `rgba(91, 124, 255, ${alpha.toFixed(3)})`;
+            const alpha = (1 - dist / linkDist) * (theme === 'dark' ? 0.25 : 0.14);
+            ctx.strokeStyle = `rgba(${lineRgb}, ${alpha.toFixed(3)})`;
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
@@ -101,15 +108,14 @@ export function HeroCanvas() {
           }
         }
 
-        // Pointer lines
         if (pointer.active) {
           const pdx = pointer.x - p.x;
           const pdy = pointer.y - p.y;
           const pdist = Math.hypot(pdx, pdy);
           if (pdist < 170) {
             const alpha = (1 - pdist / 170) * 0.45;
-            ctx.strokeStyle = `rgba(66, 217, 255, ${alpha.toFixed(3)})`;
-            ctx.lineWidth = 1;
+            ctx.strokeStyle = `rgba(${pointerRgb}, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 1.1;
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(pointer.x, pointer.y);
@@ -174,7 +180,7 @@ export function HeroCanvas() {
       canvas.parentElement?.removeEventListener('mousemove', onPointerMove);
       canvas.parentElement?.removeEventListener('mouseleave', onPointerLeave);
     };
-  }, []);
+  }, [theme]);
 
   return <canvas ref={canvasRef} className="hero-canvas" aria-hidden="true" />;
 }

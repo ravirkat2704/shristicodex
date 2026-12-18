@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { AmbientAurora, Reveal } from '../components/MotionPrimitives';
 import { CtaBanner } from '../components/CtaBanner';
-import { FAQ_ITEMS } from '../data/faq';
+import { useApp } from '../context/AppContext';
 import { usePageSeo } from '../utils/seo';
 
 export function FaqPage() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const { t } = useApp();
 
   usePageSeo({
     title: 'Frequently Asked Questions',
@@ -22,14 +23,12 @@ export function FaqPage() {
         <div className="container">
           <div className="page-hero-inner">
             <Reveal>
-              <span className="eyebrow eyebrow-dark">FAQs</span>
+              <span className="eyebrow eyebrow-dark">{t.pages.faq.eyebrow}</span>
               <h1 className="display-xl" style={{ marginTop: 18, color: '#ffffff' }}>
-                Clear answers before we <span className="text-gradient">start building.</span>
+                {t.pages.faq.titlePrefix}
+                <span className="text-gradient">{t.pages.faq.titleAccent}</span>
               </h1>
-              <p className="page-hero-lead">
-                Everything you need to know about our scope-first pricing, timelines, domain &amp; code ownership, and
-                annual website care.
-              </p>
+              <p className="page-hero-lead">{t.pages.faq.lead}</p>
             </Reveal>
           </div>
         </div>
@@ -38,7 +37,7 @@ export function FaqPage() {
       <section className="section">
         <div className="container">
           <div className="faq-list">
-            {FAQ_ITEMS.map((item, idx) => {
+            {t.pages.faq.items.map((item, idx) => {
               const isOpen = openIndex === idx;
               return (
                 <div key={item.question} className={`faq-item ${isOpen ? 'is-open' : ''}`}>
@@ -55,7 +54,7 @@ export function FaqPage() {
                         flexShrink: 0,
                         transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
                         transition: 'transform 0.22s ease',
-                        color: 'var(--accent-blue-deep)',
+                        color: 'var(--accent-signal)',
                       }}
                     />
                   </button>
@@ -68,7 +67,7 @@ export function FaqPage() {
                           fontWeight: 700,
                           textTransform: 'uppercase',
                           letterSpacing: '0.05em',
-                          color: 'var(--accent-blue-deep)',
+                          color: 'var(--accent-cyan)',
                           marginBottom: 6,
                         }}
                       >
@@ -84,10 +83,7 @@ export function FaqPage() {
         </div>
       </section>
 
-      <CtaBanner
-        title="Still have a specific question?"
-        description="Message us on WhatsApp or send a quick enquiry—we are happy to clarify anything."
-      />
+      <CtaBanner title={t.pages.faq.ctaTitle} description={t.pages.faq.ctaDesc} />
     </>
   );
 }

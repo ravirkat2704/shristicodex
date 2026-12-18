@@ -1,0 +1,233 @@
+export type Language = 'en' | 'gu' | 'hi';
+export type ThemeMode = 'dark' | 'light';
+
+export interface TranslationDict {
+  nav: {
+    home: string;
+    services: string;
+    work: string;
+    process: string;
+    pricing: string;
+    about: string;
+    faq: string;
+    contact: string;
+    whatsapp: string;
+    startProject: string;
+    chatOnWhatsapp: string;
+  };
+  hero: {
+    eyebrow: string;
+    headlinePrefix: string;
+    headlineAccent: string;
+    lead: string;
+    ctaPrimary: string;
+    ctaWhatsapp: string;
+    ctaWork: string;
+    metrics: {
+      m1Title: string;
+      m1Sub: string;
+      m2Title: string;
+      m2Sub: string;
+      m3Title: string;
+      m3Sub: string;
+    };
+  };
+  sections: {
+    servicesEyebrow: string;
+    servicesTitle: string;
+    servicesDesc: string;
+    exploreServices: string;
+    scopeWebsite: string;
+    scopeStore: string;
+    getQuote: string;
+    scopeFirstLabel: string;
+    scopeFirstTitle: string;
+    scopeFirstDesc: string;
+    ownershipTag: string;
+    fixedScopeTag: string;
+    liveEyebrow: string;
+    liveTitlePrefix: string;
+    liveTitleAccent: string;
+    liveDesc: string;
+    buildLikeThis: string;
+    workEyebrow: string;
+    workTitle: string;
+    workDesc: string;
+    viewAllWork: string;
+    readCaseStudy: string;
+    processEyebrow: string;
+    processTitle: string;
+    processDesc: string;
+    exploreProcess: string;
+    pricingEyebrow: string;
+    pricingTitle: string;
+    pricingDesc: string;
+    viewAllPricing: string;
+    choosePlan: string;
+    billedAnnually: string;
+    leadershipEyebrow: string;
+    leadershipTitle: string;
+    leadershipDesc: string;
+    aboutUs: string;
+    messageFirst: string;
+    callBtn: string;
+  };
+  services: {
+    websites: { title: string; eyebrow: string; summary: string; bestFor: string; deliverables: string[]; timeline: string };
+    webApps: { title: string; eyebrow: string; summary: string; bestFor: string; deliverables: string[]; timeline: string };
+    ecommerce: { title: string; eyebrow: string; summary: string; bestFor: string; deliverables: string[]; timeline: string };
+  };
+  processSteps: Array<{
+    step: string;
+    title: string;
+    subtitle: string;
+    description: string;
+    deliverables: string[];
+  }>;
+  carePlans: Array<{
+    id: string;
+    title: string;
+    annualPrice: string;
+    monthlyEquivalent: string;
+    badge?: string;
+    description: string;
+    features: string[];
+    planParam: string;
+  }>;
+  pages: {
+    services: {
+      eyebrow: string;
+      titlePrefix: string;
+      titleAccent: string;
+      lead: string;
+      bestForLabel: string;
+      timelineLabel: string;
+      requestQuote: string;
+      ctaTitle: string;
+      ctaDesc: string;
+    };
+    work: {
+      eyebrow: string;
+      titlePrefix: string;
+      titleAccent: string;
+      lead: string;
+      liveTitle: string;
+      liveDesc: string;
+      caseStudiesEyebrow: string;
+      caseStudiesTitle: string;
+      exploreCaseStudy: string;
+      backToWork: string;
+      challenge: string;
+      solution: string;
+      capabilities: string;
+      requestSimilar: string;
+      discussWhatsapp: string;
+      ctaTitle: string;
+      ctaDesc: string;
+    };
+    pricing: {
+      eyebrow: string;
+      titlePrefix: string;
+      titleAccent: string;
+      lead: string;
+      sec1Eyebrow: string;
+      sec1Title: string;
+      sec1Desc: string;
+      sec2Eyebrow: string;
+      sec2Title: string;
+      sec2Desc: string;
+      policyTitle: string;
+      policyNotes: string[];
+    };
+    process: {
+      eyebrow: string;
+      titlePrefix: string;
+      titleAccent: string;
+      lead: string;
+      ctaTitle: string;
+      ctaDesc: string;
+    };
+    about: {
+      eyebrow: string;
+      titlePrefix: string;
+      titleAccent: string;
+      lead: string;
+      pillars: Array<{ title: string; desc: string }>;
+      whyTitle: string;
+      whyBody: string;
+      startConversation: string;
+      teamEyebrow: string;
+      teamTitle: string;
+      teamDesc: string;
+    };
+    faq: {
+      eyebrow: string;
+      titlePrefix: string;
+      titleAccent: string;
+      lead: string;
+      items: Array<{ category: string; question: string; answer: string }>;
+      ctaTitle: string;
+      ctaDesc: string;
+    };
+    thankYou: {
+      title: string;
+      bodyQuote: string;
+      bodyContact: string;
+      sendWhatsapp: string;
+      backHome: string;
+    };
+    notFound: {
+      eyebrow: string;
+      title: string;
+      desc: string;
+      backHome: string;
+    };
+  };
+  ctaBanner: {
+    eyebrow: string;
+    title: string;
+    description: string;
+  };
+  footer: {
+    desc: string;
+    accepting: string;
+    solutions: string;
+    company: string;
+    getInTouch: string;
+    rights: string;
+    privacy: string;
+    terms: string;
+  };
+  forms: {
+    quoteHeroEyebrow: string;
+    quoteHeroTitlePrefix: string;
+    quoteHeroTitleAccent: string;
+    quoteHeroLead: string;
+    quoteFormTitle: string;
+    contactHeroEyebrow: string;
+    contactHeroTitlePrefix: string;
+    contactHeroTitleAccent: string;
+    contactHeroLead: string;
+    contactFormTitle: string;
+    nameLabel: string;
+    emailLabel: string;
+    phoneLabel: string;
+    businessLabel: string;
+    projectTypeLabel: string;
+    budgetLabel: string;
+    timelineLabel: string;
+    referenceLabel: string;
+    descriptionLabel: string;
+    enquiryTypeLabel: string;
+    subjectLabel: string;
+    messageLabel: string;
+    consentText: string;
+    submitQuote: string;
+    sending: string;
+    sendMessage: string;
+    preferWhatsapp: string;
+    directTitle: string;
+    directDesc: string;
+    zeroObligation: string;
+  };
+}

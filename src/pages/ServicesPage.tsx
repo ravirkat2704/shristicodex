@@ -3,23 +3,52 @@ import { ArrowUpRight, Check, Code2, Globe, ShoppingBag } from 'lucide-react';
 import { WhatsAppIcon } from '../components/BrandIcons';
 import { AmbientAurora, Reveal } from '../components/MotionPrimitives';
 import { CtaBanner } from '../components/CtaBanner';
-import { SERVICES } from '../data/services';
+import { useApp } from '../context/AppContext';
 import { usePageSeo } from '../utils/seo';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 
-const ICONS = {
-  'business-websites': Globe,
-  'web-applications': Code2,
-  'ecommerce-solutions': ShoppingBag,
-} as const;
-
 export function ServicesPage() {
+  const { t } = useApp();
+
   usePageSeo({
     title: 'Services — Business Websites, Web Apps & E-Commerce',
     description:
       'The right digital solution starts with the right problem. Explore Business Websites, custom Web Applications, and E-Commerce Solutions by ShristiCodex.',
     path: '/services',
   });
+
+  const serviceList = [
+    {
+      id: 'business-websites',
+      icon: Globe,
+      accent: 'blue',
+      planParam: 'Business Website',
+      techTags: ['React / Vite', 'SEO Ready', 'Mobile-First', 'WhatsApp CTA'],
+      whatsappText:
+        'Hi ShristiCodex, I am interested in a Business Website for my company. Can we discuss scope and timeline?',
+      ...t.services.websites,
+    },
+    {
+      id: 'web-applications',
+      icon: Code2,
+      accent: 'violet',
+      planParam: 'Web Application',
+      techTags: ['TypeScript', 'Custom Dashboards', 'Workflow Automation', 'API-First'],
+      whatsappText:
+        'Hi ShristiCodex, I need a custom Web Application / Business System. I would like to schedule a scope-first discussion.',
+      ...t.services.webApps,
+    },
+    {
+      id: 'ecommerce-solutions',
+      icon: ShoppingBag,
+      accent: 'cyan',
+      planParam: 'E-Commerce Website',
+      techTags: ['Storefront UI', 'Product Catalogue', 'Checkout UX', 'Order Ops'],
+      whatsappText:
+        'Hi ShristiCodex, I want to build an E-Commerce Solution for my brand. Can we talk about requirements?',
+      ...t.services.ecommerce,
+    },
+  ];
 
   return (
     <>
@@ -28,14 +57,12 @@ export function ServicesPage() {
         <div className="container">
           <div className="page-hero-inner">
             <Reveal>
-              <span className="eyebrow eyebrow-dark">Our Services</span>
+              <span className="eyebrow eyebrow-dark">{t.pages.services.eyebrow}</span>
               <h1 className="display-xl" style={{ marginTop: 18, color: '#ffffff' }}>
-                The right digital solution starts with the <span className="text-gradient">right problem.</span>
+                {t.pages.services.titlePrefix}
+                <span className="text-gradient">{t.pages.services.titleAccent}</span>
               </h1>
-              <p className="page-hero-lead">
-                We do not push one-size-fits-all packages. Every engagement begins by mapping your business goals,
-                customer journey, and operational workflow.
-              </p>
+              <p className="page-hero-lead">{t.pages.services.lead}</p>
             </Reveal>
           </div>
         </div>
@@ -44,8 +71,8 @@ export function ServicesPage() {
       <section className="section">
         <div className="container">
           <div className="grid-3">
-            {SERVICES.map((service, idx) => {
-              const Icon = ICONS[service.id as keyof typeof ICONS] ?? Globe;
+            {serviceList.map((service, idx) => {
+              const Icon = service.icon;
               return (
                 <Reveal key={service.id} delay={idx * 0.08}>
                   <article className="card-light service-card">
@@ -58,7 +85,7 @@ export function ServicesPage() {
                         fontWeight: 700,
                         textTransform: 'uppercase',
                         letterSpacing: '0.06em',
-                        color: 'var(--accent-blue-deep)',
+                        color: 'var(--accent-cyan)',
                         marginBottom: 6,
                       }}
                     >
@@ -76,9 +103,10 @@ export function ServicesPage() {
                         fontSize: '0.85rem',
                       }}
                     >
-                      <strong>Best for:</strong> <span style={{ color: 'var(--text-muted)' }}>{service.bestFor}</span>
+                      <strong>{t.pages.services.bestForLabel}</strong>{' '}
+                      <span style={{ color: 'var(--text-muted)' }}>{service.bestFor}</span>
                       <div style={{ marginTop: 4 }}>
-                        <strong>Typical timeline:</strong>{' '}
+                        <strong>{t.pages.services.timelineLabel}</strong>{' '}
                         <span style={{ color: 'var(--text-muted)' }}>{service.timeline}</span>
                       </div>
                     </div>
@@ -102,11 +130,11 @@ export function ServicesPage() {
 
                     <div className="service-card-footer">
                       <Link
-                        to={`/quote?plan=${encodeURIComponent(service.title)}`}
+                        to={`/quote?plan=${encodeURIComponent(service.planParam)}`}
                         className="btn btn-primary"
                         style={{ flex: 1 }}
                       >
-                        Request Quote <ArrowUpRight size={16} />
+                        {t.pages.services.requestQuote} <ArrowUpRight size={16} />
                       </Link>
                       <a
                         href={buildWhatsAppUrl(service.whatsappText)}
@@ -127,10 +155,7 @@ export function ServicesPage() {
         </div>
       </section>
 
-      <CtaBanner
-        title="Not sure which solution fits your business?"
-        description="Tell us what you are trying to achieve in plain language. We will help you choose the simplest, highest-ROI path."
-      />
+      <CtaBanner title={t.pages.services.ctaTitle} description={t.pages.services.ctaDesc} />
     </>
   );
 }

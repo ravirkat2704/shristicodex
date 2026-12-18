@@ -3,11 +3,13 @@ import { ArrowUpRight, Check } from 'lucide-react';
 import { WhatsAppIcon } from '../components/BrandIcons';
 import { AmbientAurora, Reveal } from '../components/MotionPrimitives';
 import { CtaBanner } from '../components/CtaBanner';
-import { CARE_PLANS, CARE_POLICY_NOTES, PROJECT_PRICING } from '../data/pricing';
+import { PROJECT_PRICING } from '../data/pricing';
+import { useApp } from '../context/AppContext';
 import { usePageSeo } from '../utils/seo';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 export function PricingPage() {
+  const { t } = useApp();
   usePageSeo({
     title: 'Pricing — Project Quotes & Annual Website Care',
     description:
@@ -22,30 +24,14 @@ export function PricingPage() {
         <div className="container">
           <div className="page-hero-inner">
             <Reveal>
-              <span className="eyebrow eyebrow-dark">Pricing</span>
+              <span className="eyebrow eyebrow-dark">{t.pages.pricing.eyebrow}</span>
               <h1 className="display-xl" style={{ marginTop: 18, color: '#ffffff' }}>
-                Clear scope first. <span className="text-gradient">Predictable care after.</span>
+                {t.pages.pricing.titlePrefix}
+                <span className="text-gradient">{t.pages.pricing.titleAccent}</span>
               </h1>
-              <p className="page-hero-lead">
-                One-time builds are quoted around your exact requirements so you never pay for bloated features. Once
-                live, choose an optional Annual Website Care plan for year-round peace of mind.
-              </p>
+              <p className="page-hero-lead">{t.pages.pricing.lead}</p>
             </Reveal>
           </div>
-
-          <Reveal delay={0.1}>
-            <div className="card-light" style={{ marginTop: 32, padding: 28 }}>
-              <h3 style={{ fontSize: '1.15rem', marginBottom: 12 }}>Scope &amp; Care Policy</h3>
-              <ul className="check-list">
-                {CARE_POLICY_NOTES.map((note) => (
-                  <li key={note}>
-                    <Check size={16} />
-                    <span style={{ color: 'var(--text-muted)' }}>{note}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Reveal>
         </div>
       </section>
 
@@ -54,14 +40,11 @@ export function PricingPage() {
         <div className="container">
           <div className="section-header">
             <Reveal>
-              <span className="eyebrow eyebrow-light">Section 1 · One-Time Project Costs</span>
+              <span className="eyebrow eyebrow-light">{t.pages.pricing.sec1Eyebrow}</span>
               <h2 className="display-lg" style={{ marginTop: 14 }}>
-                Every project starts with a clear scope.
+                {t.pages.pricing.sec1Title}
               </h2>
-              <p className="section-desc">
-                Share your goals and we will prepare a written scope and fixed milestone quote before development
-                begins.
-              </p>
+              <p className="section-desc">{t.pages.pricing.sec1Desc}</p>
             </Reveal>
           </div>
 
@@ -111,9 +94,9 @@ export function PricingPage() {
 
           <Reveal delay={0.1}>
             <div className="card-light" style={{ marginTop: 32, padding: 28 }}>
-              <h3 style={{ fontSize: '1.15rem', marginBottom: 12 }}>Scope &amp; Care Policy</h3>
+              <h3 style={{ fontSize: '1.15rem', marginBottom: 12 }}>{t.pages.pricing.policyTitle}</h3>
               <ul className="check-list">
-                {CARE_POLICY_NOTES.map((note) => (
+                {t.pages.pricing.policyNotes.map((note) => (
                   <li key={note}>
                     <Check size={16} />
                     <span style={{ color: 'var(--text-muted)' }}>{note}</span>
@@ -130,24 +113,24 @@ export function PricingPage() {
         <div className="container">
           <div className="section-header">
             <Reveal>
-              <span className="eyebrow eyebrow-light">Section 2 · Annual Website Care</span>
+              <span className="eyebrow eyebrow-light">{t.pages.pricing.sec2Eyebrow}</span>
               <h2 className="display-lg" style={{ marginTop: 14 }}>
-                Choose the care your website needs.
+                {t.pages.pricing.sec2Title}
               </h2>
-              <p className="section-desc">
-                Keep your website fast, accurate, and monitored all year without worrying about ad-hoc developer fees.
-              </p>
+              <p className="section-desc">{t.pages.pricing.sec2Desc}</p>
             </Reveal>
           </div>
 
           <div className="grid-3">
-            {CARE_PLANS.map((plan, idx) => (
+            {t.carePlans.map((plan, idx) => (
               <Reveal key={plan.id} delay={idx * 0.08}>
                 <div className={`card-light pricing-card ${plan.badge ? 'is-featured' : ''}`}>
                   {plan.badge && <span className="pricing-badge">{plan.badge}</span>}
                   <h3 style={{ fontSize: '1.35rem' }}>{plan.title}</h3>
                   <div className="pricing-price">{plan.annualPrice}</div>
-                  <div className="pricing-sub">{plan.monthlyEquivalent} · billed annually</div>
+                  <div className="pricing-sub">
+                    {plan.monthlyEquivalent} · {t.sections.billedAnnually}
+                  </div>
                   <p style={{ color: 'var(--text-muted)', fontSize: '0.94rem', marginBottom: 18 }}>
                     {plan.description}
                   </p>
@@ -164,15 +147,15 @@ export function PricingPage() {
                       to={`/quote?plan=${encodeURIComponent(plan.planParam)}`}
                       className="btn btn-primary"
                     >
-                      Select {plan.title} <ArrowUpRight size={16} />
+                      {t.sections.choosePlan} {plan.title} <ArrowUpRight size={16} />
                     </Link>
                     <a
-                      href={buildWhatsAppUrl(plan.whatsappText)}
+                      href={buildWhatsAppUrl(`Hi ShristiCodex, I am interested in ${plan.planParam}.`)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn btn-whatsapp"
                     >
-                      <WhatsAppIcon size={16} /> Ask on WhatsApp
+                      <WhatsAppIcon size={16} /> {t.nav.whatsapp}
                     </a>
                   </div>
                 </div>
@@ -182,9 +165,9 @@ export function PricingPage() {
 
           <Reveal delay={0.1}>
             <div className="card-light" style={{ marginTop: 32, padding: 28 }}>
-              <h3 style={{ fontSize: '1.15rem', marginBottom: 12 }}>Scope &amp; Care Policy</h3>
+              <h3 style={{ fontSize: '1.15rem', marginBottom: 12 }}>{t.pages.pricing.policyTitle}</h3>
               <ul className="check-list">
-                {CARE_POLICY_NOTES.map((note) => (
+                {t.pages.pricing.policyNotes.map((note) => (
                   <li key={note}>
                     <Check size={16} />
                     <span style={{ color: 'var(--text-muted)' }}>{note}</span>

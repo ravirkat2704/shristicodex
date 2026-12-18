@@ -4,27 +4,14 @@ import { AmbientAurora, Reveal } from '../components/MotionPrimitives';
 import { LeadershipSection } from '../components/LeadershipSection';
 import { CtaBanner } from '../components/CtaBanner';
 import { SITE } from '../data/site';
+import { useApp } from '../context/AppContext';
 import { usePageSeo } from '../utils/seo';
 
-const PILLARS = [
-  {
-    icon: Compass,
-    title: 'Clear Requirements First',
-    desc: 'We ask the practical questions upfront—who your users are, how enquiries or orders flow, and what your team actually needs to manage.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Honest Feasibility Checks',
-    desc: 'If an off-the-shelf tool or simpler workflow solves your problem faster and cheaper than custom code, we will tell you honestly.',
-  },
-  {
-    icon: Wrench,
-    title: 'Clean, Maintainable Handover',
-    desc: 'Your domain, hosting, and codebase stay in your control. We document everything cleanly and walk your team through how to use it.',
-  },
-];
+const PILLAR_ICONS = [Compass, ShieldCheck, Wrench];
 
 export function AboutPage() {
+  const { t } = useApp();
+
   usePageSeo({
     title: 'About ShristiCodex — Practical Digital Solutions',
     description:
@@ -39,14 +26,12 @@ export function AboutPage() {
         <div className="container">
           <div className="page-hero-inner">
             <Reveal>
-              <span className="eyebrow eyebrow-dark">About {SITE.brandName}</span>
+              <span className="eyebrow eyebrow-dark">{t.pages.about.eyebrow}</span>
               <h1 className="display-xl" style={{ marginTop: 18, color: '#ffffff' }}>
-                Practical digital work with a <span className="text-gradient">clear process.</span>
+                {t.pages.about.titlePrefix}
+                <span className="text-gradient">{t.pages.about.titleAccent}</span>
               </h1>
-              <p className="page-hero-lead">
-                We partner with growing businesses across India to turn scattered ideas and manual bottlenecks into
-                fast, reliable websites and web applications.
-              </p>
+              <p className="page-hero-lead">{t.pages.about.lead}</p>
             </Reveal>
           </div>
         </div>
@@ -55,8 +40,8 @@ export function AboutPage() {
       <section className="section">
         <div className="container">
           <div className="grid-3">
-            {PILLARS.map((pillar, idx) => {
-              const Icon = pillar.icon;
+            {t.pages.about.pillars.map((pillar, idx) => {
+              const Icon = PILLAR_ICONS[idx] ?? Compass;
               return (
                 <Reveal key={pillar.title} delay={idx * 0.08}>
                   <div className="card-light" style={{ padding: 28, height: '100%' }}>
@@ -83,16 +68,11 @@ export function AboutPage() {
                 gap: 16,
               }}
             >
-              <h2 className="display-md">Why businesses work with us</h2>
-              <p style={{ color: 'var(--text-muted)', maxWidth: 780 }}>
-                Many business owners come to us after struggling with slow templates, unresponsive freelancers, or
-                unclear agency retainers. At {SITE.brandName}, you speak directly with the people designing and
-                engineering your product—with clear milestones, mobile-first craftsmanship, and direct WhatsApp &amp;
-                email communication.
-              </p>
+              <h2 className="display-md">{t.pages.about.whyTitle}</h2>
+              <p style={{ color: 'var(--text-muted)', maxWidth: 780 }}>{t.pages.about.whyBody}</p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, marginTop: 4 }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontWeight: 600 }}>
-                  <CheckCircle2 size={17} color="#16a34a" /> {SITE.businessHours}
+                  <CheckCircle2 size={17} color="#4ade80" /> {SITE.businessHours}
                 </span>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, color: 'var(--text-muted)' }}>
                   {SITE.availabilityNote}
@@ -100,7 +80,7 @@ export function AboutPage() {
               </div>
               <div style={{ marginTop: 8 }}>
                 <Link to="/quote" className="btn btn-primary">
-                  Start a Conversation <ArrowUpRight size={16} />
+                  {t.pages.about.startConversation} <ArrowUpRight size={16} />
                 </Link>
               </div>
             </div>
@@ -112,13 +92,11 @@ export function AboutPage() {
         <div className="container">
           <div className="section-header">
             <Reveal>
-              <span className="eyebrow eyebrow-light">Leadership Team</span>
+              <span className="eyebrow eyebrow-light">{t.pages.about.teamEyebrow}</span>
               <h2 className="display-lg" style={{ marginTop: 14 }}>
-                Speak directly with the founders.
+                {t.pages.about.teamTitle}
               </h2>
-              <p className="section-desc">
-                No account managers or middlemen—work directly with our leadership from discovery to launch.
-              </p>
+              <p className="section-desc">{t.pages.about.teamDesc}</p>
             </Reveal>
           </div>
           <LeadershipSection />

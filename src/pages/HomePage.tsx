@@ -1,4 +1,7 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -10,34 +13,22 @@ import {
 } from 'lucide-react';
 import { WhatsAppIcon } from '../components/BrandIcons';
 import { Reveal } from '../components/MotionPrimitives';
-import { HeroCanvas } from '../components/HeroCanvas';
 import { BrowserMockup } from '../components/BrowserMockup';
 import { LiveShowcase } from '../components/LiveShowcase';
 import { LeadershipSection } from '../components/LeadershipSection';
 import { CtaBanner } from '../components/CtaBanner';
 import { CASE_STUDIES } from '../data/portfolio';
-import { SERVICES } from '../data/services';
-import { CARE_PLANS } from '../data/pricing';
-import { PROCESS_STEPS, TESTIMONIALS } from '../data/site';
+import { TESTIMONIALS } from '../data/site';
+import { useApp } from '../context/AppContext';
 import { usePageSeo } from '../utils/seo';
 import { buildWhatsAppUrl, DEFAULT_WHATSAPP_MESSAGE } from '../utils/whatsapp';
 
-const SERVICE_ICONS = {
-  'business-websites': Globe,
-  'web-applications': Code2,
-  'ecommerce-solutions': ShoppingBag,
-} as const;
-
-const CAPABILITIES = [
-  'Business Websites',
-  'Web Applications',
-  'E-Commerce Storefronts',
-  'Booking & Catalogue Systems',
-  'Inventory Dashboards',
-  'Technical SEO & Speed',
-];
+gsap.registerPlugin(ScrollTrigger);
 
 export function HomePage() {
+  const { t } = useApp();
+  const rootRef = useRef<HTMLDivElement>(null);
+
   usePageSeo({
     title: 'ShristiCodex — Digital Solutions | Business Websites, Web Apps & E-Commerce',
     description:
@@ -45,112 +36,127 @@ export function HomePage() {
     path: '/',
   });
 
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from('.gsap-hero-item', {
+        y: 22,
+        opacity: 0,
+        duration: 0.65,
+        stagger: 0.08,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      });
+    }, rootRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  const serviceCards = [
+    {
+      id: 'business-websites',
+      icon: Globe,
+      accent: 'blue',
+      plan: 'Business Website',
+      ...t.services.websites,
+    },
+    {
+      id: 'web-applications',
+      icon: Code2,
+      accent: 'violet',
+      plan: 'Web Application',
+      ...t.services.webApps,
+    },
+    {
+      id: 'ecommerce-solutions',
+      icon: ShoppingBag,
+      accent: 'cyan',
+      plan: 'E-Commerce Website',
+      ...t.services.ecommerce,
+    },
+  ];
+
   return (
-    <>
-      {/* Interactive Canvas Hero Section */}
-      <section className="hero-section tech-grid">
-        <HeroCanvas />
+    <div ref={rootRef}>
+      {/* Classic High-Converting Agency Hero */}
+      <section className="hero-section">
         <div className="container">
           <div className="hero-center">
-            <Reveal>
-              <span className="eyebrow eyebrow-dark">
-                00 / Digital solutions for growing businesses
-              </span>
-            </Reveal>
+            <div className="gsap-hero-item">
+              <span className="eyebrow eyebrow-light">{t.hero.eyebrow}</span>
+            </div>
 
-            <Reveal delay={0.05}>
-              <h1 className="display-xl" style={{ marginTop: 22, color: '#ffffff' }}>
-                Turn your ideas into <span className="text-gradient">digital solutions.</span>
-              </h1>
-            </Reveal>
+            <h1 className="display-xl gsap-hero-item" style={{ marginTop: 22, color: 'var(--text-primary)' }}>
+              {t.hero.headlinePrefix}
+              <span className="text-accent-blue">{t.hero.headlineAccent}</span>
+            </h1>
 
-            <Reveal delay={0.1}>
-              <p className="hero-lead">
-                We design and build business websites, web applications and e-commerce solutions around how your
-                business works. Clear requirements first. A considered plan before development begins.
-              </p>
-            </Reveal>
+            <p className="hero-lead gsap-hero-item">{t.hero.lead}</p>
 
-            <Reveal delay={0.15}>
-              <div className="hero-ctas">
-                <Link to="/quote" className="btn btn-lime">
-                  Start a Project <ArrowUpRight size={17} />
-                </Link>
-                <a
-                  href={buildWhatsAppUrl(DEFAULT_WHATSAPP_MESSAGE)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-whatsapp"
-                >
-                  <WhatsAppIcon size={17} /> Chat on WhatsApp
-                </a>
-                <Link to="/work" className="btn btn-ghost-dark">
-                  View Work
-                </Link>
+            <div className="hero-ctas gsap-hero-item">
+              <Link to="/quote" className="btn btn-primary">
+                {t.hero.ctaPrimary} <ArrowUpRight size={17} />
+              </Link>
+              <a
+                href={buildWhatsAppUrl(DEFAULT_WHATSAPP_MESSAGE)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-whatsapp"
+              >
+                <WhatsAppIcon size={17} /> {t.hero.ctaWhatsapp}
+              </a>
+              <Link to="/work" className="btn btn-ghost-light">
+                {t.hero.ctaWork}
+              </Link>
+            </div>
+
+            <div className="hero-trust-strip gsap-hero-item">
+              <div>
+                <div className="trust-metric-val">{t.hero.metrics.m1Title}</div>
+                <div className="trust-metric-label">{t.hero.metrics.m1Sub}</div>
               </div>
-            </Reveal>
-
-            <Reveal delay={0.2}>
-              <div className="hero-trust-strip">
-                <div>
-                  <div className="trust-metric-val">Scope-First</div>
-                  <div className="trust-metric-label">Written plan before code</div>
-                </div>
-                <div>
-                  <div className="trust-metric-val">100% Ownership</div>
-                  <div className="trust-metric-label">Your domain, code &amp; data</div>
-                </div>
-                <div>
-                  <div className="trust-metric-val">Founder-Led</div>
-                  <div className="trust-metric-label">Direct WhatsApp &amp; email access</div>
-                </div>
+              <div>
+                <div className="trust-metric-val">{t.hero.metrics.m2Title}</div>
+                <div className="trust-metric-label">{t.hero.metrics.m2Sub}</div>
               </div>
-            </Reveal>
+              <div>
+                <div className="trust-metric-val">{t.hero.metrics.m3Title}</div>
+                <div className="trust-metric-label">{t.hero.metrics.m3Sub}</div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Capabilities Marquee */}
-      <div className="marquee-band" aria-hidden="true">
-        <div className="marquee-track">
-          {[...CAPABILITIES, ...CAPABILITIES].map((cap, idx) => (
-            <span key={`${cap}-${idx}`} className="marquee-item">
-              <span className="marquee-dot" />
-              <span>{cap}</span>
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* 01 / Services Overview */}
-      <section className="section">
+      {/* 01 / Services Overview (Clean 3-Column Agency Grid) */}
+      <section className="section section-paper">
         <div className="container">
           <div className="section-header-split">
             <div className="section-header" style={{ marginBottom: 0 }}>
               <Reveal>
-                <span className="eyebrow eyebrow-light">01 / What We Build</span>
+                <span className="eyebrow eyebrow-light">{t.sections.servicesEyebrow}</span>
                 <h2 className="display-lg" style={{ marginTop: 14 }}>
-                  Built around your business, not a generic template.
+                  {t.sections.servicesTitle}
                 </h2>
-                <p className="section-desc">
-                  Whether you need a sharp website to win trust or a custom web app to streamline operations, we
-                  scope and build it cleanly.
-                </p>
+                <p className="section-desc">{t.sections.servicesDesc}</p>
               </Reveal>
             </div>
             <Link to="/services" className="btn btn-ghost-light">
-              Explore Services <ArrowRight size={16} />
+              {t.sections.exploreServices} <ArrowRight size={16} />
             </Link>
           </div>
 
           <div className="grid-3">
-            {SERVICES.map((service, idx) => {
-              const Icon = SERVICE_ICONS[service.id as keyof typeof SERVICE_ICONS] ?? Globe;
+            {serviceCards.map((service, idx) => {
+              const Icon = service.icon;
               return (
                 <Reveal key={service.id} delay={idx * 0.06}>
                   <article className="card-light service-card">
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                      <div className={`service-icon-box service-icon-${service.accent}`}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
+                      <div className={`service-icon-box service-icon-${service.accent}`} style={{ marginBottom: 0 }}>
                         <Icon size={23} />
                       </div>
                       <span className="timeline-tag">{service.timeline}</span>
@@ -167,11 +173,11 @@ export function HomePage() {
                     </ul>
                     <div className="service-card-footer">
                       <Link
-                        to={`/quote?plan=${encodeURIComponent(service.title)}`}
+                        to={`/quote?plan=${encodeURIComponent(service.plan)}`}
                         className="btn btn-ghost-light"
                         style={{ padding: '10px 18px', fontSize: '0.86rem' }}
                       >
-                        Get a Quote <ArrowUpRight size={15} />
+                        {t.sections.getQuote} <ArrowUpRight size={15} />
                       </Link>
                     </div>
                   </article>
@@ -183,23 +189,23 @@ export function HomePage() {
       </section>
 
       {/* 02 / Live Interactive Website Demos */}
-      <section className="section section-dark tech-grid">
+      <section className="section section-dark">
         <div className="container">
           <div className="section-header-split">
             <div className="section-header" style={{ marginBottom: 0 }}>
               <Reveal>
-                <span className="eyebrow eyebrow-dark">02 / Live Interactive Demos</span>
+                <span className="eyebrow eyebrow-dark">{t.sections.liveEyebrow}</span>
                 <h2 className="display-lg" style={{ marginTop: 14, color: '#ffffff' }}>
-                  Built by ShristiCodex. <span className="text-gradient">Yours can be next.</span>
+                  {t.sections.liveTitlePrefix}
+                  <span className="text-gradient">{t.sections.liveTitleAccent}</span>
                 </h2>
-                <p className="section-desc" style={{ color: '#cbd5e1' }}>
-                  Explore Aurelle Cafe, Vayra Fashion, and Sip &amp; Crumb—real websites crafted for speed and
-                  conversion.
+                <p className="section-desc" style={{ color: 'var(--text-on-dark-muted)' }}>
+                  {t.sections.liveDesc}
                 </p>
               </Reveal>
             </div>
-            <Link to="/quote" className="btn btn-lime">
-              Build One Like This <ArrowUpRight size={16} />
+            <Link to="/quote" className="btn btn-primary">
+              {t.sections.buildLikeThis} <ArrowUpRight size={16} />
             </Link>
           </div>
 
@@ -213,23 +219,21 @@ export function HomePage() {
           <div className="section-header-split">
             <div className="section-header" style={{ marginBottom: 0 }}>
               <Reveal>
-                <span className="eyebrow eyebrow-light">03 / Selected Work</span>
+                <span className="eyebrow eyebrow-light">{t.sections.workEyebrow}</span>
                 <h2 className="display-lg" style={{ marginTop: 14 }}>
-                  Systems designed for clarity and conversion.
+                  {t.sections.workTitle}
                 </h2>
-                <p className="section-desc">
-                  Explore how we combine customer-facing storefronts with practical operations dashboards.
-                </p>
+                <p className="section-desc">{t.sections.workDesc}</p>
               </Reveal>
             </div>
             <Link to="/work" className="btn btn-ghost-light">
-              View All Case Studies <ArrowRight size={16} />
+              {t.sections.viewAllWork} <ArrowRight size={16} />
             </Link>
           </div>
 
-          <div className="grid-2">
+          <div className="grid-2 mobile-carousel">
             {CASE_STUDIES.map((study, idx) => (
-              <Reveal key={study.slug} delay={idx * 0.06}>
+              <Reveal key={study.slug} delay={idx * 0.05}>
                 <article className="card-light portfolio-card">
                   <BrowserMockup
                     src={study.heroImage}
@@ -244,7 +248,7 @@ export function HomePage() {
                     <h3 className="portfolio-title">{study.title}</h3>
                     <p className="portfolio-tagline">{study.tagline}</p>
                     <Link to={`/work/${study.slug}`} className="portfolio-link">
-                      Read Case Study <ArrowRight size={15} />
+                      {t.sections.readCaseStudy} <ArrowRight size={15} />
                     </Link>
                   </div>
                 </article>
@@ -254,28 +258,26 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 04 / How We Work */}
+      {/* 04 / How We Work (Clean 4-Column Grid) */}
       <section className="section">
         <div className="container">
           <div className="section-header-split">
             <div className="section-header" style={{ marginBottom: 0 }}>
               <Reveal>
-                <span className="eyebrow eyebrow-light">04 / How We Work</span>
+                <span className="eyebrow eyebrow-light">{t.sections.processEyebrow}</span>
                 <h2 className="display-lg" style={{ marginTop: 14 }}>
-                  Good digital work starts before the code.
+                  {t.sections.processTitle}
                 </h2>
-                <p className="section-desc">
-                  A predictable 4-step process that keeps scope, timelines, and expectations crystal clear.
-                </p>
+                <p className="section-desc">{t.sections.processDesc}</p>
               </Reveal>
             </div>
             <Link to="/process" className="btn btn-ghost-light">
-              Full Process <ArrowRight size={16} />
+              {t.sections.exploreProcess} <ArrowRight size={16} />
             </Link>
           </div>
 
           <div className="grid-4">
-            {PROCESS_STEPS.map((item, idx) => (
+            {t.processSteps.map((item, idx) => (
               <Reveal key={item.step} delay={idx * 0.06}>
                 <div className="card-light process-step-card">
                   <div className="step-number">{item.step}</div>
@@ -295,29 +297,28 @@ export function HomePage() {
           <div className="section-header-split">
             <div className="section-header" style={{ marginBottom: 0 }}>
               <Reveal>
-                <span className="eyebrow eyebrow-light">05 / Pricing &amp; Care</span>
+                <span className="eyebrow eyebrow-light">{t.sections.pricingEyebrow}</span>
                 <h2 className="display-lg" style={{ marginTop: 14 }}>
-                  Custom project quotes. Predictable annual care.
+                  {t.sections.pricingTitle}
                 </h2>
-                <p className="section-desc">
-                  Every project is scoped to your exact needs. Keep your site healthy year-round with our Annual
-                  Website Care plans.
-                </p>
+                <p className="section-desc">{t.sections.pricingDesc}</p>
               </Reveal>
             </div>
             <Link to="/pricing" className="btn btn-ghost-light">
-              View All Pricing <ArrowRight size={16} />
+              {t.sections.viewAllPricing} <ArrowRight size={16} />
             </Link>
           </div>
 
           <div className="grid-3">
-            {CARE_PLANS.map((plan, idx) => (
+            {t.carePlans.map((plan, idx) => (
               <Reveal key={plan.id} delay={idx * 0.06}>
                 <div className={`card-light pricing-card ${plan.badge ? 'is-featured' : ''}`}>
                   {plan.badge && <span className="pricing-badge">{plan.badge}</span>}
                   <h3 style={{ fontSize: '1.3rem' }}>{plan.title}</h3>
                   <div className="pricing-price">{plan.annualPrice}</div>
-                  <div className="pricing-sub">{plan.monthlyEquivalent} · billed annually</div>
+                  <div className="pricing-sub">
+                    {plan.monthlyEquivalent} · {t.sections.billedAnnually}
+                  </div>
                   <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', marginBottom: 18 }}>
                     {plan.description}
                   </p>
@@ -330,8 +331,8 @@ export function HomePage() {
                     ))}
                   </ul>
                   <div className="pricing-actions">
-                    <Link to={`/quote?plan=${encodeURIComponent(plan.planParam)}`} className="btn btn-obsidian">
-                      Choose {plan.title}
+                    <Link to={`/quote?plan=${encodeURIComponent(plan.planParam)}`} className="btn btn-primary">
+                      {t.sections.choosePlan} {plan.title}
                     </Link>
                   </div>
                 </div>
@@ -347,27 +348,25 @@ export function HomePage() {
           <div className="section-header-split">
             <div className="section-header" style={{ marginBottom: 0 }}>
               <Reveal>
-                <span className="eyebrow eyebrow-light">06 / Leadership</span>
+                <span className="eyebrow eyebrow-light">{t.sections.leadershipEyebrow}</span>
                 <h2 className="display-lg" style={{ marginTop: 14 }}>
-                  Meet the people behind ShristiCodex.
+                  {t.sections.leadershipTitle}
                 </h2>
-                <p className="section-desc">
-                  Direct access to the founders leading your engineering, strategy, and brand growth.
-                </p>
+                <p className="section-desc">{t.sections.leadershipDesc}</p>
               </Reveal>
             </div>
             <Link to="/about" className="btn btn-ghost-light">
-              About Us <ArrowRight size={16} />
+              {t.sections.aboutUs} <ArrowRight size={16} />
             </Link>
           </div>
 
           <LeadershipSection />
 
-          <div className="grid-3" style={{ marginTop: 32 }}>
+          <div className="grid-3 mobile-carousel" style={{ marginTop: 32 }}>
             {TESTIMONIALS.map((item, idx) => (
               <Reveal key={item.author} delay={idx * 0.06}>
                 <div className="card-light testimonial-card">
-                  <Quote size={24} style={{ color: 'var(--accent-blue-deep)', marginBottom: 14 }} />
+                  <Quote size={24} style={{ color: 'var(--accent-signal)', marginBottom: 14 }} />
                   <p className="testimonial-quote">“{item.quote}”</p>
                   <div className="testimonial-author">
                     <div>
@@ -384,6 +383,6 @@ export function HomePage() {
       </section>
 
       <CtaBanner />
-    </>
+    </div>
   );
 }

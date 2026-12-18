@@ -1,10 +1,12 @@
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { WhatsAppIcon } from './BrandIcons';
+import { useApp } from '../context/AppContext';
 import { buildWhatsAppUrl, DEFAULT_WHATSAPP_MESSAGE } from '../utils/whatsapp';
 
 export function MobileBottomBar() {
   const { pathname } = useLocation();
+  const { t } = useApp();
   const hideOnRoutes = ['/quote', '/contact'];
 
   if (hideOnRoutes.includes(pathname)) {
@@ -20,10 +22,10 @@ export function MobileBottomBar() {
         className="mobile-bar-btn mobile-bar-wa"
       >
         <WhatsAppIcon size={18} />
-        <span>WhatsApp</span>
+        <span>{t.nav.whatsapp}</span>
       </a>
       <Link to="/quote" className="mobile-bar-btn mobile-bar-quote">
-        <span>Start a Project</span>
+        <span>{t.nav.startProject}</span>
         <ArrowUpRight size={18} />
       </Link>
     </div>
