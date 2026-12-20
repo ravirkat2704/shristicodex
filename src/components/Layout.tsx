@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { MobileBottomBar } from './MobileBottomBar';
+import { BackToTop } from './BackToTop';
 
 export function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
@@ -17,6 +18,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <Navbar />
       <main className="main-content">{children}</main>
       <Footer />
+      <BackToTop />
       <MobileBottomBar />
     </div>
   );

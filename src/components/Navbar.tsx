@@ -60,7 +60,12 @@ export function Navbar() {
         <div className="header-cyber-line" aria-hidden="true" />
         <div className="container nav-inner">
           <div className="brand-cluster">
-            <Link to="/" className="brand-link" aria-label={`${SITE.brandName} Home`}>
+            <Link
+              to="/"
+              className="brand-link"
+              aria-label={`${SITE.brandName} Home`}
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            >
               <img
                 src={SITE.logo}
                 alt={SITE.brandName}
