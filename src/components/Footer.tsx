@@ -1,14 +1,72 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Phone, Clock, ArrowUpRight } from 'lucide-react';
-import { GmailIcon, WhatsAppIcon } from './BrandIcons';
+import { Phone, Clock, ArrowUpRight, Eye, ShieldCheck } from 'lucide-react';
+import { GmailIcon, IndiaFlagWave, WhatsAppIcon } from './BrandIcons';
 import { SITE } from '../data/site';
 import { useApp } from '../context/AppContext';
 import { buildWhatsAppUrl, DEFAULT_WHATSAPP_MESSAGE } from '../utils/whatsapp';
 import { CodeAssembleSignature } from './CodeAssembleSignature';
 
+function formatIstNow(): string {
+  return new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true,
+  }).format(new Date());
+}
+
 export function Footer() {
   const year = new Date().getFullYear();
   const { t } = useApp();
+  const [istTime, setIstTime] = useState<string>(() => formatIstNow());
+  const [visitorCount, setVisitorCount] = useState<number | null>(() => {
+    const cached = typeof window !== 'undefined' ? localStorage.getItem('shristicodex_last_visits') : null;
+    const parsed = cached ? Number(cached) : NaN;
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+  });
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setIstTime(formatIstNow()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const alreadyCounted = sessionStorage.getItem('shristicodex_counted_v1') === '1';
+    const endpoint = alreadyCounted
+      ? 'https://api.counterapi.dev/v1/shristicodex-netlify/visits'
+      : 'https://api.counterapi.dev/v1/shristicodex-netlify/visits/up';
+
+    fetch(endpoint)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { count?: number } | null) => {
+        if (cancelled || !data || typeof data.count !== 'number') return;
+        setVisitorCount(data.count);
+        localStorage.setItem('shristicodex_last_visits', String(data.count));
+        if (!alreadyCounted) {
+          sessionStorage.setItem('shristicodex_counted_v1', '1');
+        }
+      })
+      .catch(() => {
+        // Fallback silently to cached local count if network/adblock blocks counter API
+        if (!cancelled && visitorCount === null) {
+          const localCount = Number(localStorage.getItem('shristicodex_last_visits') || '1');
+          const next = alreadyCounted ? localCount : localCount + 1;
+          localStorage.setItem('shristicodex_last_visits', String(next));
+          if (!alreadyCounted) sessionStorage.setItem('shristicodex_counted_v1', '1');
+          setVisitorCount(next);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <footer className="site-footer">
@@ -35,7 +93,12 @@ export function Footer() {
               <span className="footer-pill">
                 <span className="live-dot" /> {t.footer.accepting}
               </span>
-              <span className="footer-pill">India (en-IN)</span>
+              <span className="footer-pill">
+                <ShieldCheck size={14} style={{ color: 'var(--accent-signal)' }} /> Udyam Registered MSME
+              </span>
+              <span className="footer-pill">
+                <IndiaFlagWave width={20} height={14} /> India (en-IN)
+              </span>
             </div>
           </div>
 
@@ -113,9 +176,28 @@ export function Footer() {
 
         <CodeAssembleSignature />
 
+        <div className="footer-meta-bar">
+          <div className="footer-meta-group">
+            <span className="footer-meta-item">
+              <Clock size={14} style={{ color: 'var(--accent-signal)' }} />
+              <span>IST:</span>
+              <strong>{istTime}</strong>
+            </span>
+            <span className="footer-meta-item">
+              <Eye size={14} style={{ color: 'var(--accent-signal)' }} />
+              <span>Total Visits:</span>
+              <strong>{visitorCount !== null ? visitorCount.toLocaleString('en-IN') : '—'}</strong>
+            </span>
+          </div>
+          <span className="footer-meta-item">
+            <ShieldCheck size={14} style={{ color: 'var(--accent-lime)' }} />
+            <span>Udyam Registered MSME · Government of India</span>
+          </span>
+        </div>
+
         <div className="footer-bottom">
           <p>
-            © {year} {SITE.brandName}. {t.footer.rights}
+            © {year} {SITE.brandName} (Udyam Registered MSME). {t.footer.rights}
           </p>
           <div className="footer-legal">
             <Link to="/privacy-policy">{t.footer.privacy}</Link>

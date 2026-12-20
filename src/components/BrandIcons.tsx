@@ -18,6 +18,53 @@ export function WhatsAppIcon({ size = 17, className }: IconProps) {
   );
 }
 
+export function IndiaFlagWave({ width = 26, height = 18 }: { width?: number; height?: number }) {
+  return (
+    <svg
+      width={width}
+      height={height}
+      viewBox="0 0 36 24"
+      fill="none"
+      className="india-flag-wave"
+      role="img"
+      aria-label="India"
+    >
+      <defs>
+        <clipPath id="india-flag-clip">
+          <rect x="0" y="0" width="36" height="24" rx="3" />
+        </clipPath>
+      </defs>
+      <g clipPath="url(#india-flag-clip)">
+        <rect width="36" height="8" y="0" fill="#FF9933" />
+        <rect width="36" height="8" y="8" fill="#FFFFFF" />
+        <rect width="36" height="8" y="16" fill="#138808" />
+        <circle cx="18" cy="12" r="3.1" stroke="#000080" strokeWidth="0.7" fill="none" />
+        <circle cx="18" cy="12" r="0.6" fill="#000080" />
+        <g stroke="#000080" strokeWidth="0.4">
+          <line x1="18" y1="9" x2="18" y2="15" />
+          <line x1="15" y1="12" x2="21" y2="12" />
+          <line x1="15.9" y1="9.9" x2="20.1" y2="14.1" />
+          <line x1="20.1" y1="9.9" x2="15.9" y2="14.1" />
+        </g>
+        <rect
+          width="36"
+          height="24"
+          fill="url(#flag-sheen)"
+          opacity="0.22"
+        />
+      </g>
+      <defs>
+        <linearGradient id="flag-sheen" x1="0" y1="0" x2="36" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#000000" stopOpacity="0.18" />
+          <stop offset="35%" stopColor="#ffffff" stopOpacity="0.35" />
+          <stop offset="70%" stopColor="#000000" stopOpacity="0.15" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0.25" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+}
+
 export function GmailIcon({ size = 17, className }: IconProps) {
   return (
     <svg

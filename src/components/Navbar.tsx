@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ArrowUpRight, Moon, Sun } from 'lucide-react';
-import { WhatsAppIcon } from './BrandIcons';
+import { IndiaFlagWave, WhatsAppIcon } from './BrandIcons';
 import { SITE } from '../data/site';
 import { useApp } from '../context/AppContext';
 import type { Language } from '../i18n/types';
@@ -73,6 +73,9 @@ export function Navbar() {
                 <span className="brand-tagline">{SITE.tagline}</span>
               </div>
             </Link>
+            <span className="header-flag-wrap" title="Made in India">
+              <IndiaFlagWave />
+            </span>
           </div>
 
           <nav className="desktop-nav" aria-label="Main navigation">
