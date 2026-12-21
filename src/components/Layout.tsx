@@ -4,6 +4,7 @@ import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { MobileBottomBar } from './MobileBottomBar';
 import { BackToTop } from './BackToTop';
+import { trackPageView } from '../utils/analytics';
 
 export function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
@@ -11,6 +12,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    trackPageView(pathname);
   }, [pathname]);
 
   return (
