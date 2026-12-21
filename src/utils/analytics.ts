@@ -1,10 +1,11 @@
 declare global {
   interface Window {
-    dataLayer?: Array<Record<string, unknown>>;
+    dataLayer?: unknown[];
+    gtag?: (...args: unknown[]) => void;
   }
 }
 
-const GTM_ID = 'GTM-NNKSNXS9';
+const GA_MEASUREMENT_ID = 'G-NY1RGP0TMW';
 let initialized = false;
 
 export function initAnalytics() {
@@ -12,23 +13,24 @@ export function initAnalytics() {
   initialized = true;
 
   window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({
-    'gtm.start': Date.now(),
-    event: 'gtm.js',
-  });
+  window.gtag = function gtag(...args: unknown[]) {
+    window.dataLayer?.push(args);
+  };
+
+  window.gtag('js', new Date());
+  window.gtag('config', GA_MEASUREMENT_ID, { send_page_view: false });
 
   const script = document.createElement('script');
   script.async = true;
-  script.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
   document.head.appendChild(script);
 }
 
 export function trackPageView(path: string) {
-  if (typeof window === 'undefined') return;
-  window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({
-    event: 'page_view',
+  if (typeof window === 'undefined' || !window.gtag) return;
+  window.gtag('event', 'page_view', {
     page_path: path,
     page_title: document.title,
+    page_location: window.location.href,
   });
 }
