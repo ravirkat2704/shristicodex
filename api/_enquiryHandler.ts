@@ -31,6 +31,9 @@ const ipHits = new Map<string, { count: number; resetAt: number }>();
 
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
+  if (ipHits.size > 1000) {
+    ipHits.clear();
+  }
   const entry = ipHits.get(ip);
   if (!entry || now > entry.resetAt) {
     ipHits.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });

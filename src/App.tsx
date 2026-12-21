@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 import { Layout } from './components/Layout';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { HomePage } from './pages/HomePage';
 import { ServicesPage } from './pages/ServicesPage';
 import { WorkPage } from './pages/WorkPage';
@@ -20,7 +21,8 @@ export default function App() {
     <AppProvider>
       <BrowserRouter>
         <Layout>
-          <Routes>
+          <ErrorBoundary>
+            <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/services" element={<ServicesPage />} />
             <Route path="/solutions" element={<Navigate to="/services" replace />} />
@@ -36,7 +38,8 @@ export default function App() {
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/thank-you" element={<ThankYouPage />} />
             <Route path="*" element={<NotFoundPage />} />
-          </Routes>
+            </Routes>
+          </ErrorBoundary>
         </Layout>
       </BrowserRouter>
     </AppProvider>

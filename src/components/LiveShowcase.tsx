@@ -134,6 +134,7 @@ export function LiveShowcase() {
                   src={activeSite.mobilePreviewImage}
                   alt={`${activeSite.title} mobile website preview`}
                   className="live-mobile-preview-img"
+                  loading="lazy"
                 />
                 <span className="live-mobile-overlay-cta">
                   <span>Tap to Open Interactive Site</span>

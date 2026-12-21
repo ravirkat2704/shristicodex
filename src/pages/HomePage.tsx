@@ -1,7 +1,4 @@
-import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -23,11 +20,8 @@ import { useApp } from '../context/AppContext';
 import { usePageSeo } from '../utils/seo';
 import { buildWhatsAppUrl, DEFAULT_WHATSAPP_MESSAGE } from '../utils/whatsapp';
 
-gsap.registerPlugin(ScrollTrigger);
-
 export function HomePage() {
   const { t } = useApp();
-  const rootRef = useRef<HTMLDivElement>(null);
 
   usePageSeo({
     title: 'ShristiCodex — Digital Solutions | Business Websites, Web Apps & E-Commerce',
@@ -35,25 +29,6 @@ export function HomePage() {
       'We design and build business websites, web applications and e-commerce solutions around how your business works. Clear requirements first.',
     path: '/',
   });
-
-  useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
-
-    const ctx = gsap.context(() => {
-      gsap.from('.gsap-hero-item', {
-        y: 22,
-        opacity: 0,
-        duration: 0.65,
-        stagger: 0.08,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-      });
-    }, rootRef);
-
-    return () => ctx.revert();
-  }, []);
 
   const serviceCards = [
     {
@@ -80,53 +55,61 @@ export function HomePage() {
   ];
 
   return (
-    <div ref={rootRef}>
+    <div>
       {/* Classic High-Converting Agency Hero */}
       <section className="hero-section">
         <div className="container">
           <div className="hero-center">
-            <div className="gsap-hero-item">
+            <Reveal>
               <span className="eyebrow eyebrow-light">{t.hero.eyebrow}</span>
-            </div>
+            </Reveal>
 
-            <h1 className="display-xl gsap-hero-item" style={{ marginTop: 22, color: 'var(--text-primary)' }}>
-              {t.hero.headlinePrefix}
-              <span className="text-accent-blue">{t.hero.headlineAccent}</span>
-            </h1>
+            <Reveal delay={0.05}>
+              <h1 className="display-xl" style={{ marginTop: 22, color: 'var(--text-primary)' }}>
+                {t.hero.headlinePrefix}
+                <span className="text-accent-blue">{t.hero.headlineAccent}</span>
+              </h1>
+            </Reveal>
 
-            <p className="hero-lead gsap-hero-item">{t.hero.lead}</p>
+            <Reveal delay={0.1}>
+              <p className="hero-lead">{t.hero.lead}</p>
+            </Reveal>
 
-            <div className="hero-ctas gsap-hero-item">
-              <Link to="/quote" className="btn btn-primary">
-                {t.hero.ctaPrimary} <ArrowUpRight size={17} />
-              </Link>
-              <a
-                href={buildWhatsAppUrl(DEFAULT_WHATSAPP_MESSAGE)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-whatsapp"
-              >
-                <WhatsAppIcon size={17} /> {t.hero.ctaWhatsapp}
-              </a>
-              <Link to="/work" className="btn btn-ghost-light">
-                {t.hero.ctaWork}
-              </Link>
-            </div>
-
-            <div className="hero-trust-strip gsap-hero-item">
-              <div>
-                <div className="trust-metric-val">{t.hero.metrics.m1Title}</div>
-                <div className="trust-metric-label">{t.hero.metrics.m1Sub}</div>
+            <Reveal delay={0.15}>
+              <div className="hero-ctas">
+                <Link to="/quote" className="btn btn-primary">
+                  {t.hero.ctaPrimary} <ArrowUpRight size={17} />
+                </Link>
+                <a
+                  href={buildWhatsAppUrl(DEFAULT_WHATSAPP_MESSAGE)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-whatsapp"
+                >
+                  <WhatsAppIcon size={17} /> {t.hero.ctaWhatsapp}
+                </a>
+                <Link to="/work" className="btn btn-ghost-light">
+                  {t.hero.ctaWork}
+                </Link>
               </div>
-              <div>
-                <div className="trust-metric-val">{t.hero.metrics.m2Title}</div>
-                <div className="trust-metric-label">{t.hero.metrics.m2Sub}</div>
+            </Reveal>
+
+            <Reveal delay={0.2}>
+              <div className="hero-trust-strip">
+                <div>
+                  <div className="trust-metric-val">{t.hero.metrics.m1Title}</div>
+                  <div className="trust-metric-label">{t.hero.metrics.m1Sub}</div>
+                </div>
+                <div>
+                  <div className="trust-metric-val">{t.hero.metrics.m2Title}</div>
+                  <div className="trust-metric-label">{t.hero.metrics.m2Sub}</div>
+                </div>
+                <div>
+                  <div className="trust-metric-val">{t.hero.metrics.m3Title}</div>
+                  <div className="trust-metric-label">{t.hero.metrics.m3Sub}</div>
+                </div>
               </div>
-              <div>
-                <div className="trust-metric-val">{t.hero.metrics.m3Title}</div>
-                <div className="trust-metric-label">{t.hero.metrics.m3Sub}</div>
-              </div>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
