@@ -10,7 +10,7 @@
         { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://abacus.jasoncameron.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; frame-src https://aurelle-cafe.vercel.app https://vayrafashion.vercel.app https://sip-crumb-theta.vercel.app; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+          "value": "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://abacus.jasoncameron.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; frame-src https://aurelle-cafe.vercel.app https://vayrafashion.vercel.app https://sip-crumb-theta.vercel.app https://estate-india.vercel.app; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
         }
       ]
     }

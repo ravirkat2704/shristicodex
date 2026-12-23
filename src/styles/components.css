@@ -18,15 +18,27 @@
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(10, 22, 40, 0.88);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(10, 22, 40, 0.97);
   border-bottom: 1px solid var(--line-light);
   transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
+@media (min-width: 768px) {
+  .site-header {
+    background: rgba(10, 22, 40, 0.88);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+}
+
 [data-theme='light'] .site-header {
-  background: rgba(250, 247, 242, 0.9);
+  background: rgba(250, 247, 242, 0.97);
+}
+
+@media (min-width: 768px) {
+  [data-theme='light'] .site-header {
+    background: rgba(250, 247, 242, 0.9);
+  }
 }
 
 .site-header.is-scrolled {
@@ -807,8 +819,7 @@
   grid-template-columns: 1fr 1.3fr;
   gap: 10px;
   padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-  background: rgba(11, 13, 18, 0.92);
-  backdrop-filter: blur(16px);
+  background: rgba(10, 22, 40, 0.98);
   border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 
@@ -912,7 +923,13 @@
 
 @media (min-width: 600px) {
   .live-site-tabs {
-    grid-template-columns: repeat(3, auto);
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 960px) {
+  .live-site-tabs {
+    grid-template-columns: repeat(4, auto);
   }
 }
 
@@ -1338,9 +1355,8 @@
   gap: 8px;
   padding: 11px 16px;
   border-radius: var(--radius-pill);
-  background: rgba(11, 13, 18, 0.88);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(66, 217, 255, 0.45);
+  background: rgba(10, 22, 40, 0.94);
+  border: 1px solid rgba(226, 183, 91, 0.45);
   color: #ffffff;
   font-size: 0.86rem;
   font-weight: 600;
@@ -2008,8 +2024,13 @@
 .india-flag-wave {
   display: block;
   transform-origin: left center;
-  animation: flag-flutter 2.8s ease-in-out infinite;
   border-radius: 2px;
+}
+
+@media (min-width: 768px) {
+  .india-flag-wave {
+    animation: flag-flutter 2.8s ease-in-out infinite;
+  }
 }
 
 @keyframes flag-flutter {

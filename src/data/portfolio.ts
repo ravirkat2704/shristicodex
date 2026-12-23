@@ -39,7 +39,7 @@ export const LIVE_SHOWCASE_SITES: LiveShowcaseSite[] = [
     title: 'Aurelle Cafe',
     category: 'Cafe & Hospitality',
     url: 'https://aurelle-cafe.vercel.app/',
-    mobilePreviewImage: '/images/work/aurelle-cafe-mobile.png',
+    mobilePreviewImage: '/images/work/aurelle-cafe-mobile.jpg',
     tagline: 'Warm editorial cafe storefront with interactive menu, signature specials, and table/order flow.',
     highlights: ['Interactive Menu', 'Mobile-First UI', 'Brand Storytelling'],
     accent: 'cyan',
@@ -51,7 +51,7 @@ export const LIVE_SHOWCASE_SITES: LiveShowcaseSite[] = [
     title: 'Vayra Fashion',
     category: 'Fashion & E-Commerce',
     url: 'https://vayrafashion.vercel.app/',
-    mobilePreviewImage: '/images/work/vayra-fashion-mobile.png',
+    mobilePreviewImage: '/images/work/vayra-fashion-mobile.jpg',
     tagline: 'Modern apparel storefront with curated collections, product showcase, and clean shopping UX.',
     highlights: ['Lookbook Hero', 'Collection Grid', 'Conversion UX'],
     accent: 'violet',
@@ -63,12 +63,24 @@ export const LIVE_SHOWCASE_SITES: LiveShowcaseSite[] = [
     title: 'Sip & Crumb',
     category: 'Bakery & Beverage',
     url: 'https://sip-crumb-theta.vercel.app/',
-    mobilePreviewImage: '/images/work/sip-crumb-mobile.png',
+    mobilePreviewImage: '/images/work/sip-crumb-mobile.jpg',
     tagline: 'Inviting bakery & coffee shop web experience crafted for local discovery and quick customer action.',
     highlights: ['Menu Showcase', 'Responsive Layout', 'Fast Load'],
     accent: 'blue',
     whatsappText:
       'Hi ShristiCodex, I saw the Sip & Crumb live website demo and would like something similar for my brand.',
+  },
+  {
+    id: 'estate-india',
+    title: 'Estate India',
+    category: 'Real Estate & Property',
+    url: 'https://estate-india.vercel.app/',
+    mobilePreviewImage: '/images/work/estate-india-mobile.jpg',
+    tagline: 'Modern real estate showcase with property discovery, location highlights, and direct buyer enquiry flow.',
+    highlights: ['Property Listings', 'Lead Capture', 'Mobile-First UI'],
+    accent: 'blue',
+    whatsappText:
+      'Hi ShristiCodex, I saw the Estate India live website demo and would like a similar real estate website.',
   },
 ];
 

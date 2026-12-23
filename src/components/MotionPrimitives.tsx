@@ -8,7 +8,13 @@ interface RevealProps {
   y?: number;
 }
 
+const isMobileViewport = () => typeof window !== 'undefined' && window.innerWidth < 768;
+
 export function Reveal({ children, delay = 0, className = '', y = 18 }: RevealProps) {
+  if (isMobileViewport()) {
+    return <div className={className}>{children}</div>;
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0, y }}

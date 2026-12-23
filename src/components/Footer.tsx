@@ -42,31 +42,34 @@ export function Footer() {
       ? 'https://abacus.jasoncameron.dev/get/shristicodex-netlify/visits'
       : 'https://abacus.jasoncameron.dev/hit/shristicodex-netlify/visits';
 
-    fetch(endpoint)
-      .then((res) => {
-        if (!res.ok) throw new Error('Counter request failed');
-        return res.json();
-      })
-      .then((data: { value?: number } | null) => {
-        if (cancelled || !data || typeof data.value !== 'number') return;
-        setVisitorCount(data.value);
-        localStorage.setItem('shristicodex_last_visits', String(data.value));
-        if (!alreadyCounted) {
-          sessionStorage.setItem('shristicodex_counted_v2', '1');
-        }
-      })
-      .catch(() => {
-        if (!cancelled && visitorCount === null) {
-          const localCount = Number(localStorage.getItem('shristicodex_last_visits') || '0');
-          const next = alreadyCounted ? localCount : localCount + 1;
-          localStorage.setItem('shristicodex_last_visits', String(next));
-          if (!alreadyCounted) sessionStorage.setItem('shristicodex_counted_v2', '1');
-          setVisitorCount(next);
-        }
-      });
+    const timerId = window.setTimeout(() => {
+      fetch(endpoint)
+        .then((res) => {
+          if (!res.ok) throw new Error('Counter request failed');
+          return res.json();
+        })
+        .then((data: { value?: number } | null) => {
+          if (cancelled || !data || typeof data.value !== 'number') return;
+          setVisitorCount(data.value);
+          localStorage.setItem('shristicodex_last_visits', String(data.value));
+          if (!alreadyCounted) {
+            sessionStorage.setItem('shristicodex_counted_v2', '1');
+          }
+        })
+        .catch(() => {
+          if (!cancelled && visitorCount === null) {
+            const localCount = Number(localStorage.getItem('shristicodex_last_visits') || '0');
+            const next = alreadyCounted ? localCount : localCount + 1;
+            localStorage.setItem('shristicodex_last_visits', String(next));
+            if (!alreadyCounted) sessionStorage.setItem('shristicodex_counted_v2', '1');
+            setVisitorCount(next);
+          }
+        });
+    }, 600);
 
     return () => {
       cancelled = true;
+      window.clearTimeout(timerId);
     };
   }, []);
 
