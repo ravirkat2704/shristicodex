@@ -91,6 +91,44 @@ export function SantaCap({ size = 26 }: { size?: number }) {
   );
 }
 
+export function ChristmasTree({ size = 56 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 64 72"
+      fill="none"
+      className="christmas-tree-svg"
+      role="img"
+      aria-label="Decorated Christmas Tree"
+    >
+      {/* Trunk */}
+      <rect x="27" y="56" width="10" height="12" rx="2" fill="#78350F" />
+      {/* Bottom tier */}
+      <path d="M8 56 L32 30 L56 56 Z" fill="#15803D" />
+      <path d="M12 56 Q20 50 28 54 Q36 58 46 52 Q51 54 55 56 Z" fill="#FFFFFF" opacity="0.92" />
+      {/* Middle tier */}
+      <path d="M13 42 L32 19 L51 42 Z" fill="#16A34A" />
+      <path d="M17 42 Q24 37 32 40 Q40 43 48 39 L50 42 Z" fill="#FFFFFF" opacity="0.92" />
+      {/* Top tier */}
+      <path d="M19 28 L32 9 L45 28 Z" fill="#22C55E" />
+      <path d="M22 27 Q27 23 32 26 Q38 28 43 25 L44 28 Z" fill="#FFFFFF" opacity="0.94" />
+      {/* Star */}
+      <path
+        d="M32 2 L34.2 6.8 L39.5 7.4 L35.5 11 L36.6 16.2 L32 13.6 L27.4 16.2 L28.5 11 L24.5 7.4 L29.8 6.8 Z"
+        fill="#FACC15"
+      />
+      {/* Ornaments */}
+      <circle cx="25" cy="35" r="2.3" fill="#EF4444" />
+      <circle cx="38" cy="33" r="2.1" fill="#FACC15" />
+      <circle cx="21" cy="49" r="2.5" fill="#38BDF8" />
+      <circle cx="34" cy="46" r="2.4" fill="#EF4444" />
+      <circle cx="44" cy="50" r="2.2" fill="#FACC15" />
+      <circle cx="31" cy="21" r="1.9" fill="#EF4444" />
+    </svg>
+  );
+}
+
 export function GmailIcon({ size = 17, className }: IconProps) {
   return (
     <svg

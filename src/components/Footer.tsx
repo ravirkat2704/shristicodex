@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Phone, Clock, ArrowUpRight, Eye, ShieldCheck } from 'lucide-react';
-import { GmailIcon, IndiaFlagWave, WhatsAppIcon } from './BrandIcons';
+import { GmailIcon, IndiaFlagWave, WhatsAppIcon, ChristmasTree } from './BrandIcons';
 import { SITE } from '../data/site';
 import { useApp } from '../context/AppContext';
 import { buildWhatsAppUrl, DEFAULT_WHATSAPP_MESSAGE } from '../utils/whatsapp';
 import { CodeAssembleSignature } from './CodeAssembleSignature';
+import { FooterSnowPile } from './FooterSnowPile';
 
 function formatIstNow(): string {
   return new Intl.DateTimeFormat('en-IN', {
@@ -210,17 +211,10 @@ export function Footer() {
           </div>
         </div>
       </div>
-      <svg
-        className="footer-snow-layer"
-        viewBox="0 0 1440 24"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path
-          d="M0,24 L0,14 C90,4 190,18 300,10 C420,2 530,17 650,11 C770,4 880,18 1000,10 C1120,2 1230,17 1350,10 C1395,7 1420,11 1440,12 L1440,24 Z"
-          fill="rgba(255,255,255,0.92)"
-        />
-      </svg>
+      <div className="footer-tree-spot" aria-hidden="true">
+        <ChristmasTree size={118} />
+      </div>
+      <FooterSnowPile />
     </footer>
   );
 }
