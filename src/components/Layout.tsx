@@ -4,6 +4,7 @@ import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { MobileBottomBar } from './MobileBottomBar';
 import { BackToTop } from './BackToTop';
+import { Snowfall } from './Snowfall';
 import { trackPageView } from '../utils/analytics';
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -17,6 +18,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
   return (
     <div className={`app-shell ${!isFormPage ? 'has-mobile-bar' : ''}`}>
+      <Snowfall />
       <Navbar />
       <main className="main-content">{children}</main>
       <Footer />

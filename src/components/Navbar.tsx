@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ArrowUpRight, Moon, Sun } from 'lucide-react';
-import { IndiaFlagWave, WhatsAppIcon } from './BrandIcons';
+import { IndiaFlagWave, SantaCap, WhatsAppIcon } from './BrandIcons';
 import { SITE } from '../data/site';
 import { useApp } from '../context/AppContext';
 import type { Language } from '../i18n/types';
@@ -57,6 +57,9 @@ export function Navbar() {
   return (
     <>
       <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
+        <div className="festive-banner" aria-label="Season's Greetings">
+          <span>❄️ Merry Christmas &amp; Happy New Year 2027 from {SITE.brandName}! ✨</span>
+        </div>
         <div className="header-cyber-line" aria-hidden="true" />
         <div className="container nav-inner">
           <div className="brand-cluster">
@@ -66,13 +69,16 @@ export function Navbar() {
               aria-label={`${SITE.brandName} Home`}
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             >
-              <img
-                src={SITE.logo}
-                alt={SITE.brandName}
-                className="brand-logo"
-                width={38}
-                height={38}
-              />
+              <span className="brand-logo-wrap">
+                <img
+                  src={SITE.logo}
+                  alt={SITE.brandName}
+                  className="brand-logo"
+                  width={38}
+                  height={38}
+                />
+                <SantaCap size={26} />
+              </span>
               <div className="brand-text">
                 <span className="brand-name">{SITE.brandName}</span>
                 <span className="brand-tagline">{SITE.tagline}</span>
@@ -166,6 +172,18 @@ export function Navbar() {
             </button>
           </div>
         </div>
+        {/* Subtle Snow Drift Sitting Along Bottom Edge of Navbar */}
+        <svg
+          className="navbar-snow-ledge"
+          viewBox="0 0 1440 16"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M0,0 L1440,0 L1440,6 C1380,12 1320,3 1250,8 C1180,13 1110,4 1030,9 C950,14 890,5 810,8 C730,12 660,3 580,9 C500,14 430,4 350,8 C270,13 190,4 110,9 C50,13 20,7 0,9 Z"
+            fill="rgba(255,255,255,0.9)"
+          />
+        </svg>
       </header>
 
       <AnimatePresence>

@@ -65,6 +65,32 @@ export function IndiaFlagWave({ width = 26, height = 18 }: { width?: number; hei
   );
 }
 
+export function SantaCap({ size = 26 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 36 36"
+      fill="none"
+      className="santa-cap-svg"
+      aria-hidden="true"
+    >
+      <path
+        d="M6 22C7.5 11.5 15.5 5 25 7.5C28.5 8.4 31 11 32 14.5C28 13.5 24 14.5 21.5 17C19.5 19 18 20.5 17 22H6Z"
+        fill="#DC2626"
+      />
+      <path
+        d="M15 9.5C19 7.2 23.5 7 27 8.5"
+        stroke="#FCA5A5"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <rect x="4" y="20" width="21" height="5.5" rx="2.75" fill="#FFFFFF" />
+      <circle cx="31.5" cy="15.5" r="3.4" fill="#FFFFFF" />
+    </svg>
+  );
+}
+
 export function GmailIcon({ size = 17, className }: IconProps) {
   return (
     <svg
