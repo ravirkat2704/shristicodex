@@ -172,16 +172,16 @@ export function Navbar() {
             </button>
           </div>
         </div>
-        {/* Subtle Snow Layer Settled on Navbar Base */}
+        {/* Fluffy Snow Layer Settled on Navbar Base */}
         <svg
           className="navbar-snow-ledge"
-          viewBox="0 0 1440 16"
+          viewBox="0 0 1440 24"
           preserveAspectRatio="none"
           aria-hidden="true"
         >
           <path
-            d="M0,16 L0,10 C90,4 170,13 260,8 C360,3 450,12 560,9 C670,5 760,13 870,8 C980,3 1070,12 1180,9 C1280,6 1360,12 1440,8 L1440,16 Z"
-            fill="rgba(255,255,255,0.88)"
+            d="M0,24 L0,14 C70,4 150,18 240,10 C330,2 420,17 520,11 C620,4 710,18 820,10 C920,2 1020,17 1120,11 C1220,5 1320,17 1440,9 L1440,24 Z"
+            fill="rgba(255,255,255,0.94)"
           />
         </svg>
       </header>
