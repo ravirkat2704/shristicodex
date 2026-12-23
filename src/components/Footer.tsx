@@ -75,6 +75,17 @@ export function Footer() {
 
   return (
     <footer className="site-footer">
+      <svg
+        className="footer-snow-layer"
+        viewBox="0 0 1440 18"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M0,18 L0,11 C100,4 210,14 330,9 C440,4 540,13 660,8 C780,3 890,13 1010,9 C1120,5 1240,14 1350,8 C1395,6 1420,9 1440,10 L1440,18 Z"
+          fill="rgba(255,255,255,0.85)"
+        />
+      </svg>
       <div className="container">
         <div className="footer-grid">
           <div className="footer-brand-col">

@@ -172,7 +172,7 @@ export function Navbar() {
             </button>
           </div>
         </div>
-        {/* Subtle Snow Drift Sitting Along Bottom Edge of Navbar */}
+        {/* Subtle Snow Layer Settled on Navbar Base */}
         <svg
           className="navbar-snow-ledge"
           viewBox="0 0 1440 16"
@@ -180,8 +180,8 @@ export function Navbar() {
           aria-hidden="true"
         >
           <path
-            d="M0,0 L1440,0 L1440,6 C1380,12 1320,3 1250,8 C1180,13 1110,4 1030,9 C950,14 890,5 810,8 C730,12 660,3 580,9 C500,14 430,4 350,8 C270,13 190,4 110,9 C50,13 20,7 0,9 Z"
-            fill="rgba(255,255,255,0.9)"
+            d="M0,16 L0,10 C90,4 170,13 260,8 C360,3 450,12 560,9 C670,5 760,13 870,8 C980,3 1070,12 1180,9 C1280,6 1360,12 1440,8 L1440,16 Z"
+            fill="rgba(255,255,255,0.88)"
           />
         </svg>
       </header>
