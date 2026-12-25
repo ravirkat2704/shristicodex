@@ -7,7 +7,6 @@ import {
   readJsonBody,
 } from './security';
 import { processEnquiry, type EnquiryPayload } from './enquiry';
-import { handleAdminRequest } from './admin';
 import { handleVisitsRequest } from './visits';
 
 export default {
@@ -51,11 +50,6 @@ export default {
     // D1-backed visitor counter endpoint
     if (url.pathname === '/api/visits') {
       return handleVisitsRequest(request, clientIp, env);
-    }
-
-    // Protected Admin CRM endpoints
-    if (url.pathname.startsWith('/api/admin/')) {
-      return handleAdminRequest(request, url, clientIp, env);
     }
 
     // Serve static frontend assets + SPA fallback

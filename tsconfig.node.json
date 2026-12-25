@@ -11,5 +11,5 @@
     "noEmit": true,
     "strict": true
   },
-  "include": ["vite.config.ts", "backend/src", "api", "netlify", "functions"]
+  "include": ["vite.config.ts", "admin/vite.config.ts", "backend/src", "admin/backend", "api", "netlify", "functions"]
 }

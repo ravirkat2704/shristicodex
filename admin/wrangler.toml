@@ -1,0 +1,15 @@
+name = "shristicodex-admin"
+main = "backend/index.ts"
+compatibility_date = "2025-12-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/robots.txt"]
+
+# Uncomment and paste your shared shristicodex-db database_id:
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "shristicodex-db"
+# database_id = "YOUR_D1_DATABASE_ID"
