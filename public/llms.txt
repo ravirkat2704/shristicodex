@@ -1,0 +1,43 @@
+# ShristiCodex — Digital Solutions
+
+> Udyam Registered MSME in India designing and building scope-first business websites, custom web applications, and e-commerce solutions.
+
+## Company Overview
+- **Brand**: ShristiCodex (Digital Solutions)
+- **Registration**: Udyam Registered MSME (Government of India)
+- **Location**: India (en-IN)
+- **Languages Supported**: English, Gujarati (ગુજરાતી), Hindi (हिन्दी)
+- **Email**: shristicodexpvt@gmail.com
+- **Phone / WhatsApp**: +91 9265150356 (https://wa.me/919265150356)
+- **Business Hours**: Monday–Saturday, 10:00 AM–6:00 PM IST
+- **Leadership**:
+  - Ravi R K — CEO & Founder (+91 9265150356)
+  - Priyanshu Joshi — Chief Marketing Officer (+91 9054432257)
+
+## Core Services & Typical Scope
+1. **Business Websites** (2–3 weeks · Typical scope: ₹15,000–₹35,000): Mobile-first conversion websites with WhatsApp & email enquiry integration and technical SEO.
+2. **Web Applications** (4–8 weeks · Typical scope: ₹40,000–₹1,00,000+): Custom booking systems, client portals, inventory & operations dashboards.
+3. **E-Commerce Solutions** (3–6 weeks · Typical scope: ₹30,000–₹85,000+): Bespoke online storefronts with product filtering, mobile checkout, and order management.
+
+## Annual Website Care Plans
+- **Essential Care**: ₹7,999 / year (~₹667/mo) — Up to 4 small updates/yr, quarterly uptime/SSL checks.
+- **Business Care** (Recommended): ₹14,999 / year (~₹1,250/mo) — Up to 8 small updates/yr, monthly health & SEO checks.
+- **Growth & Ops Care**: ₹24,999 / year (~₹2,083/mo) — Up to 12 small updates/yr, bi-monthly speed & conversion audits.
+
+## Selected Live Websites & Case Studies
+- Aurelle Cafe: https://aurelle-cafe.vercel.app/
+- Vayra Fashion: https://vayrafashion.vercel.app/
+- Sip & Crumb: https://sip-crumb-theta.vercel.app/
+- Estate India: https://estate-india.vercel.app/
+- Travel Packages Platform, Cafe Management System, Online Store Experience, Plant Management System
+
+## Key Pages
+- Home: /
+- Services: /services
+- Selected Work: /work
+- Pricing & Annual Care: /pricing
+- Process (01 Understand → 02 Plan & Scope → 03 Design & Build → 04 Review & Launch): /process
+- About & Leadership: /about
+- Frequently Asked Questions: /faq
+- Request a Quote: /quote
+- Contact Us: /contact

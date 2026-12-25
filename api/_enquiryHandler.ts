@@ -56,7 +56,18 @@ function escapeHtml(str: string): string {
     .replace(/"/g, '&quot;');
 }
 
-export async function processEnquiry(payload: EnquiryPayload, clientIp = 'unknown'): Promise<EnquiryResult> {
+export interface EnquiryEnv {
+  RESEND_API_KEY?: string;
+  RESEND_FROM?: string;
+  CONTACT_RECIPIENT?: string;
+  VITE_WHATSAPP_NUMBER?: string;
+}
+
+export async function processEnquiry(
+  payload: EnquiryPayload,
+  clientIp = 'unknown',
+  env?: EnquiryEnv
+): Promise<EnquiryResult> {
   // Honeypot check: silently accept bots without sending email
   if (clean(payload.website, 200).length > 0) {
     return { status: 200, body: { ok: true } };
@@ -87,10 +98,11 @@ export async function processEnquiry(payload: EnquiryPayload, clientIp = 'unknow
     return { status: 400, body: { ok: false, error: 'Privacy consent is required.' } };
   }
 
-  const whatsappNumber = (process.env.VITE_WHATSAPP_NUMBER || '919265150356').replace(/[^\d]/g, '');
-  const recipient = process.env.CONTACT_RECIPIENT || 'shristicodexpvt@gmail.com';
-  const resendApiKey = process.env.RESEND_API_KEY;
-  const fromAddress = process.env.RESEND_FROM || 'ShristiCodex Website <onboarding@resend.dev>';
+  const procEnv: EnquiryEnv = typeof process !== 'undefined' ? (process.env as EnquiryEnv) : {};
+  const whatsappNumber = (env?.VITE_WHATSAPP_NUMBER || procEnv.VITE_WHATSAPP_NUMBER || '919265150356').replace(/[^\d]/g, '');
+  const recipient = env?.CONTACT_RECIPIENT || procEnv.CONTACT_RECIPIENT || 'shristicodexpvt@gmail.com';
+  const resendApiKey = env?.RESEND_API_KEY || procEnv.RESEND_API_KEY;
+  const fromAddress = env?.RESEND_FROM || procEnv.RESEND_FROM || 'ShristiCodex Website <onboarding@resend.dev>';
 
   let subjectLine = '';
   let textBody = '';
