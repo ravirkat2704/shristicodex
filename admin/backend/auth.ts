@@ -168,12 +168,17 @@ export async function authenticateWithCredentials(
   const countRow = await env.DB.prepare(`SELECT COUNT(*) as total FROM admin_users`).first<{
     total: number;
   }>();
-  if ((countRow?.total ?? 0) === 0 && env.ADMIN_EMAIL && env.ADMIN_PASSWORD) {
+  if ((countRow?.total ?? 0) === 0) {
+    if (!env.ADMIN_EMAIL || !env.ADMIN_PASSWORD) {
+      return {
+        ok: false,
+        status: 503,
+        error: 'Set ADMIN_EMAIL and ADMIN_PASSWORD in shristicodex-admin Settings -> Variables.',
+      };
+    }
     const envEmail = env.ADMIN_EMAIL.trim().toLowerCase();
-    if (
-      timingSafeEqualStr(email, envEmail) &&
-      timingSafeEqualStr(passwordInput, env.ADMIN_PASSWORD)
-    ) {
+    const envPass = env.ADMIN_PASSWORD.trim();
+    if (timingSafeEqualStr(email, envEmail) && timingSafeEqualStr(passwordInput, envPass)) {
       const hashed = await hashPassword(passwordInput);
       await env.DB.prepare(
         `INSERT INTO admin_users (email, password_hash, role) VALUES (?, ?, 'owner')`
