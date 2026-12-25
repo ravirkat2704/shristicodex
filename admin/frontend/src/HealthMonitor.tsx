@@ -57,70 +57,86 @@ export function HealthMonitor({
 
   return (
     <div style={{ display: 'grid', gap: '1.25rem' }}>
-      <div className="sc-admin-card sc-health-hero">
+      <div className="sc-hero-banner" style={{ marginBottom: 0 }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-            <Activity size={19} color="#38bdf8" />
-            <strong style={{ fontSize: '1.05rem', color: '#f8fafc' }}>
-              Live Public Website & Security Probe
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+            <span className="sc-dot-pulse" />
+            <strong style={{ fontSize: '1.08rem', color: '#f8fafc' }}>
+              Live Public Website &amp; Threat Monitor
             </strong>
             {healthData && (
-              <span className={`sc-admin-pill ${healthData.summary.allOperational ? 'sc-pill-ok' : 'sc-pill-danger'}`}>
+              <span
+                className={`sc-admin-pill ${
+                  healthData.summary.allOperational ? 'sc-pill-ok' : 'sc-pill-danger'
+                }`}
+              >
                 {healthData.summary.allOperational
-                  ? `ALL ${healthData.summary.totalCount} PAGES UP`
+                  ? `ALL ${healthData.summary.totalCount} PAGES OPERATIONAL`
                   : `${healthData.summary.totalCount - healthData.summary.upCount} PAGE(S) DOWN`}
               </span>
             )}
           </div>
-          <div style={{ fontSize: '0.82rem', color: '#94a3b8', marginTop: '0.35rem' }}>
+          <div style={{ fontSize: '0.82rem', color: '#94a3b8', marginTop: '0.4rem' }}>
             Target: <code>{healthData?.baseUrl || 'https://shristicodex.shristicodexpvt.workers.dev'}</code>
             {healthData?.checkedAt
-              ? ` · Last checked ${new Date(healthData.checkedAt).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })} IST`
+              ? ` · Probed ${new Date(healthData.checkedAt).toLocaleTimeString('en-IN', {
+                  timeZone: 'Asia/Kolkata',
+                })} IST`
               : ''}
           </div>
         </div>
 
         <button type="button" className="sc-admin-btn-primary" onClick={onRunCheck} disabled={checking}>
           <RefreshCw size={15} className={checking ? 'sc-spin' : ''} />
-          {checking ? 'Probing Pages...' : 'Run Live Health Check'}
+          {checking ? 'Probing 14 Pages...' : 'Run Live Health Check'}
         </button>
       </div>
 
-      <div className="sc-admin-kpi-grid">
-        <div className="sc-admin-card">
+      <div className="sc-admin-kpi-grid" style={{ marginBottom: 0 }}>
+        <div className="sc-admin-card sc-admin-card-hover">
           <div className="sc-kpi-label">Pages Operational</div>
-          <div className="sc-kpi-value" style={{ color: healthData?.summary.allOperational ? '#4ade80' : '#f87171' }}>
+          <div
+            className="sc-kpi-value"
+            style={{ color: healthData?.summary.allOperational ? '#4ade80' : '#f87171' }}
+          >
             {healthData ? `${healthData.summary.upCount}/${healthData.summary.totalCount}` : '--'}
           </div>
+          <div className="sc-kpi-sub">Real browser HTTP probe</div>
         </div>
-        <div className="sc-admin-card">
+        <div className="sc-admin-card sc-admin-card-hover">
           <div className="sc-kpi-label">Avg Response Latency</div>
           <div className="sc-kpi-value" style={{ color: '#38bdf8' }}>
             {healthData ? `${healthData.summary.avgLatencyMs} ms` : '--'}
           </div>
+          <div className="sc-kpi-sub">Across all routes &amp; APIs</div>
         </div>
-        <div className="sc-admin-card">
+        <div className="sc-admin-card sc-admin-card-hover">
           <div className="sc-kpi-label">Threat Status</div>
-          <div style={{ marginTop: '0.45rem' }}>
+          <div style={{ marginTop: '0.65rem' }}>
             <span className={`sc-admin-pill ${threatClass}`}>
-              {threat === 'Normal' ? <ShieldCheck size={13} /> : <ShieldAlert size={13} />}
+              {threat === 'Normal' ? <ShieldCheck size={14} /> : <ShieldAlert size={14} />}
               {threat}
             </span>
           </div>
+          <div className="sc-kpi-sub" style={{ marginTop: '0.55rem' }}>
+            CSRF + Rate Limit + Honeypot
+          </div>
         </div>
-        <div className="sc-admin-card">
+        <div className="sc-admin-card sc-admin-card-hover">
           <div className="sc-kpi-label">Blocked Attacks (24h / 7d)</div>
-          <div className="sc-kpi-value">
+          <div className="sc-kpi-value" style={{ color: '#facc15' }}>
             {healthData ? `${healthData.security.blocked24h} / ${healthData.security.blocked7d}` : '--'}
           </div>
+          <div className="sc-kpi-sub">Logged in D1 security_events</div>
         </div>
       </div>
 
       {/* All User-Side Pages Table */}
       <div className="sc-admin-card">
-        <h2 style={{ margin: '0 0 0.9rem', fontSize: '1.02rem' }}>
-          User-Side Pages & Endpoints Health
-        </h2>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.95rem' }}>
+          <Activity size={17} color="#38bdf8" />
+          <h2 style={{ margin: 0, fontSize: '1.02rem' }}>User-Side Pages &amp; Endpoints Health</h2>
+        </div>
         <div className="sc-admin-table-wrap">
           <table className="sc-admin-table">
             <thead>
@@ -144,7 +160,12 @@ export function HealthMonitor({
                     </span>
                   </td>
                   <td style={{ fontFamily: 'monospace' }}>{page.status || 'ERR'}</td>
-                  <td style={{ fontVariantNumeric: 'tabular-nums', color: page.latencyMs > 800 ? '#facc15' : '#cbd5e1' }}>
+                  <td
+                    style={{
+                      fontVariantNumeric: 'tabular-nums',
+                      color: page.latencyMs > 800 ? '#facc15' : '#4ade80',
+                    }}
+                  >
                     {page.latencyMs} ms
                   </td>
                 </tr>
@@ -156,8 +177,17 @@ export function HealthMonitor({
 
       {/* Attack / Security Events Log */}
       <div className="sc-admin-card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '0.9rem' }}>
-          <h2 style={{ margin: 0, fontSize: '1.02rem' }}>Security & Attack Monitor (Last 25 Events)</h2>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '0.6rem',
+            marginBottom: '0.95rem',
+          }}
+        >
+          <h2 style={{ margin: 0, fontSize: '1.02rem' }}>Security &amp; Attack Monitor (Last 25 Events)</h2>
           <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
             {Object.entries(healthData?.security.byType || {}).map(([type, count]) => (
               <span key={type} className="sc-admin-pill sc-status-contacted">
@@ -168,7 +198,7 @@ export function HealthMonitor({
         </div>
 
         {(healthData?.security.recentEvents || []).length === 0 ? (
-          <div style={{ padding: '1.5rem 0', textAlign: 'center', color: '#4ade80' }}>
+          <div style={{ padding: '1.75rem 0', textAlign: 'center', color: '#4ade80' }}>
             <ShieldCheck size={22} style={{ verticalAlign: 'middle', marginRight: 8 }} />
             No attacks or suspicious activity recorded. All endpoints are clean.
           </div>

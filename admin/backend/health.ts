@@ -1,6 +1,6 @@
 import type { AdminEnv } from './types';
 
-const PUBLIC_TARGETS = [
+export const PUBLIC_TARGETS = [
   { label: 'Home Page', path: '/' },
   { label: 'Services', path: '/services' },
   { label: 'Work & Process', path: '/work' },
@@ -24,39 +24,6 @@ export async function handleSiteHealthCheck(
   const baseUrl = (env.PUBLIC_SITE_URL || 'https://shristicodex.shristicodexpvt.workers.dev').replace(
     /\/+$/,
     ''
-  );
-
-  const pageChecks = await Promise.all(
-    PUBLIC_TARGETS.map(async (target) => {
-      const started = Date.now();
-      try {
-        const res = await fetch(`${baseUrl}${target.path}`, {
-          method: 'GET',
-          headers: { 'User-Agent': 'ShristiCodex-HealthMonitor/1.0' },
-        });
-        const latencyMs = Date.now() - started;
-        return {
-          label: target.label,
-          path: target.path,
-          status: res.status,
-          up: res.ok,
-          latencyMs,
-        };
-      } catch {
-        return {
-          label: target.label,
-          path: target.path,
-          status: 0,
-          up: false,
-          latencyMs: Date.now() - started,
-        };
-      }
-    })
-  );
-
-  const upCount = pageChecks.filter((p) => p.up).length;
-  const avgLatencyMs = Math.round(
-    pageChecks.reduce((sum, p) => sum + p.latencyMs, 0) / Math.max(1, pageChecks.length)
   );
 
   let blocked24h = 0;
@@ -97,13 +64,7 @@ export async function handleSiteHealthCheck(
     ok: true,
     checkedAt: new Date().toISOString(),
     baseUrl,
-    summary: {
-      upCount,
-      totalCount: pageChecks.length,
-      allOperational: upCount === pageChecks.length,
-      avgLatencyMs,
-    },
-    pages: pageChecks,
+    targets: PUBLIC_TARGETS,
     security: {
       threatLevel,
       blocked24h,

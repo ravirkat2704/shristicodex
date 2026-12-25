@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
+  Award,
   Calendar,
   CheckCircle2,
+  Clock,
   Download,
+  ExternalLink,
   Eye,
   EyeOff,
+  Flame,
   Globe,
   LayoutDashboard,
   Lock,
@@ -17,8 +21,10 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
   Star,
   Trash2,
+  TrendingUp,
   Users,
 } from 'lucide-react';
 import {
@@ -31,7 +37,7 @@ import {
   type ReviewRow,
   type SiteRow,
 } from './CmsManagers';
-import { HealthMonitor, type SiteHealthData } from './HealthMonitor';
+import { HealthMonitor, type PageHealthItem, type SiteHealthData } from './HealthMonitor';
 
 type LeadStatus = 'new' | 'contacted' | 'quoted' | 'won' | 'closed';
 type AdminTab = 'overview' | 'leads' | 'packages' | 'sites' | 'festivals' | 'reviews' | 'system';
@@ -69,11 +75,67 @@ interface AdminStats {
   totalVisits: number;
 }
 
+interface BackendHealthPayload {
+  ok: boolean;
+  checkedAt: string;
+  baseUrl: string;
+  targets: { label: string; path: string }[];
+  security: SiteHealthData['security'];
+}
+
 const STATUSES: LeadStatus[] = ['new', 'contacted', 'quoted', 'won', 'closed'];
 
 function csvEscape(val: unknown): string {
   const s = String(val ?? '');
   return `"${s.replace(/"/g, '""')}"`;
+}
+
+async function probePublicPagesFromBrowser(payload: BackendHealthPayload): Promise<SiteHealthData> {
+  const pages: PageHealthItem[] = await Promise.all(
+    payload.targets.map(async (target) => {
+      const started = performance.now();
+      try {
+        const res = await fetch(`${payload.baseUrl}${target.path}`, {
+          method: 'GET',
+          cache: 'no-store',
+        });
+        return {
+          label: target.label,
+          path: target.path,
+          status: res.status,
+          up: res.ok,
+          latencyMs: Math.max(1, Math.round(performance.now() - started)),
+        };
+      } catch {
+        return {
+          label: target.label,
+          path: target.path,
+          status: 0,
+          up: false,
+          latencyMs: Math.max(1, Math.round(performance.now() - started)),
+        };
+      }
+    })
+  );
+
+  const upCount = pages.filter((p) => p.up).length;
+  const avgLatencyMs = Math.round(
+    pages.reduce((sum, p) => sum + p.latencyMs, 0) / Math.max(1, pages.length)
+  );
+
+  return {
+    ok: true,
+    checkedAt: new Date().toISOString(),
+    baseUrl: payload.baseUrl,
+    summary: {
+      upCount,
+      totalCount: pages.length,
+      allOperational: upCount === pages.length,
+      avgLatencyMs,
+    },
+    pages,
+    security: payload.security,
+  };
 }
 
 export default function App() {
@@ -100,13 +162,35 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [savingId, setSavingId] = useState<number | null>(null);
   const [savedNotice, setSavedNotice] = useState('');
+  const [istClock, setIstClock] = useState(() =>
+    new Date().toLocaleTimeString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+  );
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setIstClock(
+        new Date().toLocaleTimeString('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      );
+    }, 30_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const runLiveHealthCheck = useCallback(async () => {
     setCheckingHealth(true);
     try {
       const res = await fetch('/api/admin/site-health', { credentials: 'include' });
       if (res.ok) {
-        setSiteHealth((await res.json()) as SiteHealthData);
+        const payload = (await res.json()) as BackendHealthPayload;
+        const measured = await probePublicPagesFromBrowser(payload);
+        setSiteHealth(measured);
       }
     } finally {
       setCheckingHealth(false);
@@ -155,7 +239,10 @@ export default function App() {
         if (siteRes.ok) setSites(((await siteRes.json()) as { sites?: SiteRow[] }).sites || []);
         if (festRes.ok) setFestivals(((await festRes.json()) as { festivals?: FestivalRow[] }).festivals || []);
         if (revRes.ok) setReviews(((await revRes.json()) as { reviews?: ReviewRow[] }).reviews || []);
-        if (siteHealthRes.ok) setSiteHealth((await siteHealthRes.json()) as SiteHealthData);
+        if (siteHealthRes.ok) {
+          const payload = (await siteHealthRes.json()) as BackendHealthPayload;
+          probePublicPagesFromBrowser(payload).then(setSiteHealth);
+        }
       } catch {
         setAuthError('Network error while connecting to admin backend.');
       } finally {
@@ -331,10 +418,20 @@ export default function App() {
     return `${Math.round(((stats.byStatus.won || 0) / stats.totalLeads) * 100)}%`;
   }, [stats]);
 
+  const pendingReviewsCount = useMemo(
+    () => reviews.filter((r) => r.status === 'pending').length,
+    [reviews]
+  );
+
+  const forcedFestival = useMemo(
+    () => festivals.find((f) => f.is_forced === 1) || null,
+    [festivals]
+  );
+
   if (checkingSession) {
     return (
       <div className="sc-admin-login-wrap" style={{ color: '#94a3b8' }}>
-        Checking session...
+        Checking secure session...
       </div>
     );
   }
@@ -343,14 +440,14 @@ export default function App() {
     return (
       <div className="sc-admin-login-wrap">
         <div className="sc-admin-login-card">
-          <div className="sc-admin-brand">
+          <div className="sc-admin-brand" style={{ marginBottom: '1.6rem' }}>
             <div className="sc-admin-brand-badge">SC</div>
             <div>
-              <div style={{ fontWeight: 700, fontSize: '1.1rem', color: '#f8fafc' }}>
-                ShristiCodex Admin
+              <div style={{ fontWeight: 700, fontSize: '1.12rem', color: '#f8fafc' }}>
+                ShristiCodex Console
               </div>
               <div style={{ fontSize: '0.82rem', color: '#94a3b8' }}>
-                Isolated Operations & CRM Portal
+                Isolated Operations &amp; CRM Portal
               </div>
             </div>
           </div>
@@ -402,12 +499,12 @@ export default function App() {
             {authError && (
               <div
                 style={{
-                  padding: '0.65rem 0.85rem',
-                  borderRadius: '9px',
+                  padding: '0.68rem 0.85rem',
+                  borderRadius: '10px',
                   background: 'rgba(239, 68, 68, 0.12)',
                   border: '1px solid rgba(239, 68, 68, 0.35)',
                   color: '#fca5a5',
-                  fontSize: '0.85rem',
+                  fontSize: '0.84rem',
                 }}
               >
                 {authError}
@@ -416,7 +513,7 @@ export default function App() {
 
             <button type="submit" className="sc-admin-btn-primary" disabled={loggingIn}>
               <Lock size={16} />
-              {loggingIn ? 'Signing in...' : 'Sign In'}
+              {loggingIn ? 'Authenticating...' : 'Sign In to Console'}
             </button>
           </form>
 
@@ -424,15 +521,15 @@ export default function App() {
             style={{
               marginTop: '1.35rem',
               paddingTop: '1rem',
-              borderTop: '1px solid #1e293b',
+              borderTop: '1px solid rgba(148, 163, 184, 0.15)',
               fontSize: '0.78rem',
               color: '#64748b',
               display: 'flex',
               justifyContent: 'space-between',
             }}
           >
-            <span>HttpOnly Cookie Session</span>
-            <span>Private & No-Index</span>
+            <span>HttpOnly Cookie · PBKDF2</span>
+            <span>Private &amp; No-Index</span>
           </div>
         </div>
       </div>
@@ -440,83 +537,118 @@ export default function App() {
   }
 
   return (
-    <div className="sc-admin-shell">
+    <div className="sc-admin-shell sc-admin-bg">
       <aside className="sc-admin-sidebar">
         <div>
-          <div className="sc-admin-brand" style={{ marginBottom: '0.5rem' }}>
+          <div className="sc-admin-brand">
             <div className="sc-admin-brand-badge">SC</div>
             <div>
-              <div style={{ fontWeight: 700, color: '#f8fafc', fontSize: '0.98rem' }}>
+              <div style={{ fontWeight: 700, color: '#f8fafc', fontSize: '1rem' }}>
                 ShristiCodex
               </div>
-              <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{user.email}</div>
+              <div style={{ fontSize: '0.74rem', color: '#64748b' }}>{user.email}</div>
             </div>
           </div>
 
           <nav className="sc-admin-nav" aria-label="Admin navigation">
+            <div className="sc-nav-section-label">Operations</div>
             <button
               type="button"
               className={`sc-admin-nav-btn ${activeTab === 'overview' ? 'active' : ''}`}
               onClick={() => setActiveTab('overview')}
             >
-              <LayoutDashboard size={17} /> Overview
+              <span className="sc-admin-nav-btn-left">
+                <LayoutDashboard size={17} /> Overview
+              </span>
             </button>
             <button
               type="button"
               className={`sc-admin-nav-btn ${activeTab === 'leads' ? 'active' : ''}`}
               onClick={() => setActiveTab('leads')}
             >
-              <Users size={17} /> Leads CRM
+              <span className="sc-admin-nav-btn-left">
+                <Users size={17} /> Leads CRM
+              </span>
+              {(stats?.byStatus.new ?? 0) > 0 && (
+                <span className="sc-nav-badge">{stats?.byStatus.new}</span>
+              )}
             </button>
+
+            <div className="sc-nav-section-label">Website CMS</div>
             <button
               type="button"
               className={`sc-admin-nav-btn ${activeTab === 'packages' ? 'active' : ''}`}
               onClick={() => setActiveTab('packages')}
             >
-              <Package size={17} /> Packages
+              <span className="sc-admin-nav-btn-left">
+                <Package size={17} /> Packages
+              </span>
             </button>
             <button
               type="button"
               className={`sc-admin-nav-btn ${activeTab === 'sites' ? 'active' : ''}`}
               onClick={() => setActiveTab('sites')}
             >
-              <Globe size={17} /> Websites
+              <span className="sc-admin-nav-btn-left">
+                <Globe size={17} /> Websites
+              </span>
             </button>
             <button
               type="button"
               className={`sc-admin-nav-btn ${activeTab === 'festivals' ? 'active' : ''}`}
               onClick={() => setActiveTab('festivals')}
             >
-              <Calendar size={17} /> 2027 Festivals
+              <span className="sc-admin-nav-btn-left">
+                <Calendar size={17} /> 2027 Festivals
+              </span>
             </button>
             <button
               type="button"
               className={`sc-admin-nav-btn ${activeTab === 'reviews' ? 'active' : ''}`}
               onClick={() => setActiveTab('reviews')}
             >
-              <Star size={17} /> Reviews ({reviews.filter((r) => r.status === 'pending').length})
+              <span className="sc-admin-nav-btn-left">
+                <Star size={17} /> Reviews
+              </span>
+              {pendingReviewsCount > 0 && (
+                <span className="sc-nav-badge">{pendingReviewsCount}</span>
+              )}
             </button>
+
+            <div className="sc-nav-section-label">Infrastructure</div>
             <button
               type="button"
               className={`sc-admin-nav-btn ${activeTab === 'system' ? 'active' : ''}`}
               onClick={() => setActiveTab('system')}
             >
-              <Activity size={17} /> Health &amp; Security
+              <span className="sc-admin-nav-btn-left">
+                <Activity size={17} /> Health &amp; Security
+              </span>
             </button>
           </nav>
         </div>
 
-        <button type="button" className="sc-admin-btn-ghost" onClick={handleLogout}>
-          <LogOut size={15} /> Sign Out
-        </button>
+        <div style={{ display: 'grid', gap: '0.5rem' }}>
+          <a
+            href="https://shristicodex.shristicodexpvt.workers.dev"
+            target="_blank"
+            rel="noreferrer"
+            className="sc-admin-btn-ghost"
+          >
+            <ExternalLink size={15} /> Open Public Site
+          </a>
+          <button type="button" className="sc-admin-btn-ghost" onClick={handleLogout}>
+            <LogOut size={15} /> Sign Out
+          </button>
+        </div>
       </aside>
 
       <div className="sc-admin-main">
         <header className="sc-admin-topbar">
           <div>
-            <h1 style={{ margin: 0, fontSize: '1.2rem', color: '#f8fafc' }}>
+            <h1 style={{ margin: 0, fontSize: '1.18rem', color: '#f8fafc', fontWeight: 700 }}>
               {activeTab === 'overview'
-                ? 'Dashboard Overview'
+                ? 'Executive Overview'
                 : activeTab === 'leads'
                 ? 'Leads CRM'
                 : activeTab === 'packages'
@@ -529,8 +661,8 @@ export default function App() {
                 ? 'Client Reviews Moderation'
                 : 'Live Site Health & Security'}
             </h1>
-            <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '0.15rem' }}>
-              Dedicated Admin Worker · Shared Cloudflare D1
+            <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '0.15rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+              <Clock size={12} /> {istClock} IST · ShristiCodex Operations
             </div>
           </div>
 
@@ -539,11 +671,12 @@ export default function App() {
               <button
                 type="button"
                 className={`sc-admin-pill ${siteHealth.summary.allOperational ? 'sc-pill-ok' : 'sc-pill-danger'}`}
-                style={{ border: 0, cursor: 'pointer' }}
+                style={{ cursor: 'pointer' }}
                 onClick={() => setActiveTab('system')}
               >
-                <Activity size={13} />
-                {siteHealth.summary.upCount}/{siteHealth.summary.totalCount} Pages UP · {siteHealth.security.threatLevel}
+                <span className="sc-dot-pulse" />
+                {siteHealth.summary.upCount}/{siteHealth.summary.totalCount} Pages UP ·{' '}
+                {siteHealth.security.threatLevel}
               </button>
             )}
             {savedNotice && (
@@ -573,12 +706,13 @@ export default function App() {
               onClick={() => loadDashboard()}
               disabled={loading}
             >
-              <RefreshCw size={15} /> {loading ? 'Syncing...' : 'Refresh'}
+              <RefreshCw size={15} className={loading ? 'sc-spin' : ''} />
+              {loading ? 'Syncing...' : 'Refresh'}
             </button>
           </div>
         </header>
 
-        <main className="sc-admin-content">
+        <main key={activeTab} className="sc-admin-content">
           {authError && (
             <div
               className="sc-admin-card"
@@ -595,85 +729,131 @@ export default function App() {
 
           {activeTab === 'overview' && (
             <>
-              <div className="sc-pulse-strip">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-                  <span className={`sc-admin-pill ${siteHealth?.summary.allOperational ? 'sc-pill-ok' : 'sc-pill-warn'}`}>
-                    <Activity size={13} />
+              <div className="sc-hero-banner">
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+                    <span className="sc-dot-pulse" />
+                    <strong style={{ fontSize: '1.08rem', color: '#f8fafc' }}>
+                      ShristiCodex Command Center
+                    </strong>
+                    {forcedFestival && (
+                      <span className="sc-admin-pill sc-pill-warn">
+                        <Sparkles size={12} /> Forced Theme: {forcedFestival.name}
+                      </span>
+                    )}
+                  </div>
+                  <div style={{ fontSize: '0.83rem', color: '#94a3b8', marginTop: '0.35rem' }}>
                     {siteHealth
-                      ? `${siteHealth.summary.upCount}/${siteHealth.summary.totalCount} User Pages Operational`
-                      : 'Checking Site Health...'}
-                  </span>
-                  <span className={`sc-admin-pill ${siteHealth?.security.threatLevel === 'Normal' ? 'sc-pill-ok' : 'sc-pill-danger'}`}>
-                    {siteHealth?.security.threatLevel === 'Normal' ? <ShieldCheck size={13} /> : <ShieldAlert size={13} />}
-                    Security: {siteHealth?.security.threatLevel || 'Normal'} ({siteHealth?.security.blocked24h ?? 0} blocked 24h)
-                  </span>
-                  {siteHealth && (
-                    <span style={{ fontSize: '0.82rem', color: '#94a3b8' }}>
-                      Avg Latency: <strong style={{ color: '#38bdf8' }}>{siteHealth.summary.avgLatencyMs} ms</strong>
-                    </span>
-                  )}
+                      ? `${siteHealth.summary.upCount}/${siteHealth.summary.totalCount} public pages operational · Avg latency ${siteHealth.summary.avgLatencyMs} ms · Threat level: ${siteHealth.security.threatLevel}`
+                      : 'Running live public page diagnostics...'}
+                  </div>
                 </div>
-                <button type="button" className="sc-admin-btn-ghost" onClick={() => setActiveTab('system')}>
-                  Inspect Health &amp; Attacks →
-                </button>
+                <div style={{ display: 'flex', gap: '0.55rem', flexWrap: 'wrap' }}>
+                  <button type="button" className="sc-admin-btn-ghost" onClick={() => setActiveTab('system')}>
+                    <Activity size={15} /> Live Health Report
+                  </button>
+                  <button type="button" className="sc-admin-btn-primary" onClick={() => setActiveTab('leads')}>
+                    Manage Leads →
+                  </button>
+                </div>
               </div>
 
               <div className="sc-admin-kpi-grid">
-                <div className="sc-admin-card">
-                  <div className="sc-kpi-label">Total Leads</div>
+                <div className="sc-admin-card sc-admin-card-hover sc-kpi-card">
+                  <div className="sc-kpi-head">
+                    <span className="sc-kpi-label">Total Leads</span>
+                    <span className="sc-kpi-icon" style={{ background: 'rgba(234, 179, 8, 0.14)', color: '#facc15' }}>
+                      <Users size={17} />
+                    </span>
+                  </div>
                   <div className="sc-kpi-value">{stats?.totalLeads ?? 0}</div>
+                  <div className="sc-kpi-sub">Stored safely in D1</div>
                 </div>
-                <div className="sc-admin-card">
-                  <div className="sc-kpi-label">New Enquiries</div>
+
+                <div className="sc-admin-card sc-admin-card-hover sc-kpi-card">
+                  <div className="sc-kpi-head">
+                    <span className="sc-kpi-label">New Enquiries</span>
+                    <span className="sc-kpi-icon" style={{ background: 'rgba(59, 130, 246, 0.15)', color: '#60a5fa' }}>
+                      <Flame size={17} />
+                    </span>
+                  </div>
                   <div className="sc-kpi-value" style={{ color: '#60a5fa' }}>{stats?.byStatus.new ?? 0}</div>
+                  <div className="sc-kpi-sub">Awaiting first response</div>
                 </div>
-                <div className="sc-admin-card">
-                  <div className="sc-kpi-label">Quoted</div>
-                  <div className="sc-kpi-value" style={{ color: '#facc15' }}>{stats?.byStatus.quoted ?? 0}</div>
+
+                <div className="sc-admin-card sc-admin-card-hover sc-kpi-card">
+                  <div className="sc-kpi-head">
+                    <span className="sc-kpi-label">Win Rate</span>
+                    <span className="sc-kpi-icon" style={{ background: 'rgba(34, 197, 94, 0.15)', color: '#4ade80' }}>
+                      <Award size={17} />
+                    </span>
+                  </div>
+                  <div className="sc-kpi-value" style={{ color: '#4ade80' }}>{winRate}</div>
+                  <div className="sc-kpi-sub">{stats?.byStatus.won ?? 0} projects won</div>
                 </div>
-                <div className="sc-admin-card">
-                  <div className="sc-kpi-label">Won Projects</div>
-                  <div className="sc-kpi-value" style={{ color: '#4ade80' }}>{stats?.byStatus.won ?? 0}</div>
-                </div>
-                <div className="sc-admin-card">
-                  <div className="sc-kpi-label">Win Rate</div>
-                  <div className="sc-kpi-value">{winRate}</div>
-                </div>
-                <div className="sc-admin-card">
-                  <div className="sc-kpi-label">D1 Site Visits</div>
+
+                <div className="sc-admin-card sc-admin-card-hover sc-kpi-card">
+                  <div className="sc-kpi-head">
+                    <span className="sc-kpi-label">D1 Site Visits</span>
+                    <span className="sc-kpi-icon" style={{ background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8' }}>
+                      <TrendingUp size={17} />
+                    </span>
+                  </div>
                   <div className="sc-kpi-value" style={{ color: '#38bdf8' }}>{stats?.totalVisits ?? 0}</div>
+                  <div className="sc-kpi-sub">Tracked natively on Cloudflare</div>
                 </div>
               </div>
 
-              <div className="sc-admin-card" style={{ marginBottom: '1.25rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-                  <strong style={{ fontSize: '0.95rem' }}>Lead Pipeline Distribution</strong>
-                  <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
-                    Pending Reviews: {reviews.filter((r) => r.status === 'pending').length}
-                  </span>
+              <div className="sc-two-col">
+                <div className="sc-admin-card">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <strong style={{ fontSize: '0.98rem' }}>Lead Pipeline Distribution</strong>
+                    <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
+                      {stats?.totalLeads ?? 0} total
+                    </span>
+                  </div>
+                  <div className="sc-funnel-bar">
+                    {(['new', 'contacted', 'quoted', 'won', 'closed'] as LeadStatus[]).map((st) => {
+                      const count = stats?.byStatus[st] ?? 0;
+                      const pct = stats && stats.totalLeads > 0 ? (count / stats.totalLeads) * 100 : 0;
+                      const colors: Record<LeadStatus, string> = {
+                        new: '#3b82f6',
+                        contacted: '#a855f7',
+                        quoted: '#eab308',
+                        won: '#22c55e',
+                        closed: '#64748b',
+                      };
+                      return pct > 0 ? (
+                        <div key={st} style={{ width: `${pct}%`, background: colors[st] }} title={`${st}: ${count}`} />
+                      ) : null;
+                    })}
+                  </div>
+                  <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', fontSize: '0.8rem', color: '#94a3b8' }}>
+                    <span style={{ color: '#60a5fa' }}>● New: {stats?.byStatus.new ?? 0}</span>
+                    <span style={{ color: '#c084fc' }}>● Contacted: {stats?.byStatus.contacted ?? 0}</span>
+                    <span style={{ color: '#facc15' }}>● Quoted: {stats?.byStatus.quoted ?? 0}</span>
+                    <span style={{ color: '#4ade80' }}>● Won: {stats?.byStatus.won ?? 0}</span>
+                    <span>● Closed: {stats?.byStatus.closed ?? 0}</span>
+                  </div>
                 </div>
-                <div className="sc-funnel-bar">
-                  {(['new', 'contacted', 'quoted', 'won', 'closed'] as LeadStatus[]).map((st) => {
-                    const count = stats?.byStatus[st] ?? 0;
-                    const pct = stats && stats.totalLeads > 0 ? (count / stats.totalLeads) * 100 : 0;
-                    const colors: Record<LeadStatus, string> = {
-                      new: '#3b82f6',
-                      contacted: '#a855f7',
-                      quoted: '#eab308',
-                      won: '#22c55e',
-                      closed: '#64748b',
-                    };
-                    return pct > 0 ? (
-                      <div key={st} style={{ width: `${pct}%`, background: colors[st] }} title={`${st}: ${count}`} />
-                    ) : null;
-                  })}
-                </div>
-                <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', fontSize: '0.78rem', color: '#94a3b8' }}>
-                  <span>● New: {stats?.byStatus.new ?? 0}</span>
-                  <span>● Contacted: {stats?.byStatus.contacted ?? 0}</span>
-                  <span>● Quoted: {stats?.byStatus.quoted ?? 0}</span>
-                  <span>● Won: {stats?.byStatus.won ?? 0}</span>
-                  <span>● Closed: {stats?.byStatus.closed ?? 0}</span>
+
+                <div className="sc-admin-card" style={{ display: 'grid', gap: '0.7rem' }}>
+                  <strong style={{ fontSize: '0.98rem' }}>Operations Pulse</strong>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.86rem' }}>
+                    <span style={{ color: '#94a3b8' }}>Active Packages / Websites</span>
+                    <strong>{packages.filter((p) => p.is_active === 1).length} / {sites.filter((s) => s.is_active === 1).length}</strong>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.86rem' }}>
+                    <span style={{ color: '#94a3b8' }}>Pending Client Reviews</span>
+                    <strong style={{ color: pendingReviewsCount > 0 ? '#facc15' : '#4ade80' }}>{pendingReviewsCount}</strong>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.86rem' }}>
+                    <span style={{ color: '#94a3b8' }}>Security Threat Level</span>
+                    <span style={{ color: siteHealth?.security.threatLevel === 'Normal' ? '#4ade80' : '#f87171', fontWeight: 600 }}>
+                      {siteHealth?.security.threatLevel === 'Normal' ? <ShieldCheck size={14} style={{ verticalAlign: 'middle', marginRight: 4 }} /> : <ShieldAlert size={14} style={{ verticalAlign: 'middle', marginRight: 4 }} />}
+                      {siteHealth?.security.threatLevel || 'Normal'}
+                    </span>
+                  </div>
                 </div>
               </div>
 
@@ -686,18 +866,14 @@ export default function App() {
                     marginBottom: '1rem',
                   }}
                 >
-                  <h2 style={{ margin: 0, fontSize: '1.05rem' }}>Recent Leads</h2>
-                  <button
-                    type="button"
-                    className="sc-admin-btn-ghost"
-                    onClick={() => setActiveTab('leads')}
-                  >
-                    Manage All Leads →
+                  <h2 style={{ margin: 0, fontSize: '1.02rem' }}>Recent Leads</h2>
+                  <button type="button" className="sc-admin-btn-ghost" onClick={() => setActiveTab('leads')}>
+                    View All Leads →
                   </button>
                 </div>
 
                 {leads.length === 0 ? (
-                  <div style={{ color: '#64748b', padding: '1.5rem 0', textAlign: 'center' }}>
+                  <div style={{ color: '#64748b', padding: '1.75rem 0', textAlign: 'center' }}>
                     No enquiries recorded yet.
                   </div>
                 ) : (
@@ -714,17 +890,16 @@ export default function App() {
                       </thead>
                       <tbody>
                         {leads.slice(0, 6).map((lead) => (
-                          <tr
-                            key={lead.id}
-                            style={{ cursor: 'pointer' }}
-                            onClick={() => setActiveTab('leads')}
-                          >
-                            <td style={{ fontFamily: 'monospace', color: '#facc15' }}>
-                              {lead.reference_id}
-                            </td>
+                          <tr key={lead.id} style={{ cursor: 'pointer' }} onClick={() => setActiveTab('leads')}>
+                            <td style={{ fontFamily: 'monospace', color: '#facc15' }}>{lead.reference_id}</td>
                             <td>
-                              <div style={{ fontWeight: 600 }}>{lead.name}</div>
-                              <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>{lead.phone}</div>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                                <span className="sc-avatar-chip">{lead.name.slice(0, 2).toUpperCase()}</span>
+                                <div>
+                                  <div style={{ fontWeight: 600 }}>{lead.name}</div>
+                                  <div style={{ fontSize: '0.77rem', color: '#94a3b8' }}>{lead.phone}</div>
+                                </div>
+                              </div>
                             </td>
                             <td>
                               {lead.form_type === 'quote'
@@ -732,13 +907,9 @@ export default function App() {
                                 : lead.subject}
                             </td>
                             <td>
-                              <span className={`sc-admin-pill sc-status-${lead.status}`}>
-                                {lead.status}
-                              </span>
+                              <span className={`sc-admin-pill sc-status-${lead.status}`}>{lead.status}</span>
                             </td>
-                            <td style={{ color: '#94a3b8', whiteSpace: 'nowrap' }}>
-                              {lead.created_at}
-                            </td>
+                            <td style={{ color: '#94a3b8', whiteSpace: 'nowrap' }}>{lead.created_at}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -751,60 +922,67 @@ export default function App() {
 
           {activeTab === 'leads' && (
             <>
-              <div
-                style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: '0.75rem',
-                  marginBottom: '1rem',
-                  alignItems: 'center',
-                }}
-              >
-                <div style={{ position: 'relative', flex: '1 1 260px' }}>
-                  <Search
-                    size={16}
-                    style={{
-                      position: 'absolute',
-                      left: '0.85rem',
-                      top: '50%',
-                      transform: 'translateY(-50%)',
-                      color: '#64748b',
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div className="sc-filter-pills">
+                  <button
+                    type="button"
+                    className={`sc-filter-pill ${statusFilter === '' ? 'active' : ''}`}
+                    onClick={() => {
+                      setStatusFilter('');
+                      loadDashboard('', searchQuery);
                     }}
-                  />
-                  <input
-                    type="search"
-                    className="sc-admin-input"
-                    style={{ paddingLeft: '2.35rem' }}
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search name, email, phone, or SC-..."
-                  />
-                </div>
-                <select
-                  className="sc-admin-input"
-                  style={{ width: 'auto', minWidth: '150px' }}
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                >
-                  <option value="">All Statuses</option>
+                  >
+                    ALL ({stats?.totalLeads ?? leads.length})
+                  </button>
                   {STATUSES.map((s) => (
-                    <option key={s} value={s}>
-                      {s.toUpperCase()}
-                    </option>
+                    <button
+                      key={s}
+                      type="button"
+                      className={`sc-filter-pill ${statusFilter === s ? 'active' : ''}`}
+                      onClick={() => {
+                        setStatusFilter(s);
+                        loadDashboard(s, searchQuery);
+                      }}
+                    >
+                      {s.toUpperCase()} ({stats?.byStatus[s] ?? 0})
+                    </button>
                   ))}
-                </select>
-                <button
-                  type="button"
-                  className="sc-admin-btn-primary"
-                  onClick={() => loadDashboard(statusFilter, searchQuery)}
-                >
-                  Apply
-                </button>
+                </div>
+
+                <div style={{ display: 'flex', gap: '0.5rem', flex: '1 1 280px', maxWidth: '420px' }}>
+                  <div style={{ position: 'relative', flex: 1 }}>
+                    <Search
+                      size={16}
+                      style={{
+                        position: 'absolute',
+                        left: '0.85rem',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        color: '#64748b',
+                      }}
+                    />
+                    <input
+                      type="search"
+                      className="sc-admin-input"
+                      style={{ paddingLeft: '2.35rem' }}
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search name, email, phone, SC-..."
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    className="sc-admin-btn-primary"
+                    onClick={() => loadDashboard(statusFilter, searchQuery)}
+                  >
+                    Search
+                  </button>
+                </div>
               </div>
 
               <div style={{ display: 'grid', gap: '0.9rem' }}>
                 {leads.length === 0 && !loading && (
-                  <div className="sc-admin-card" style={{ textAlign: 'center', color: '#64748b', padding: '2rem' }}>
+                  <div className="sc-admin-card" style={{ textAlign: 'center', color: '#64748b', padding: '2.25rem' }}>
                     No leads match your filter.
                   </div>
                 )}
@@ -819,7 +997,7 @@ export default function App() {
                   )}`;
 
                   return (
-                    <div key={lead.id} className="sc-admin-card">
+                    <div key={lead.id} className="sc-admin-card sc-admin-card-hover">
                       <div
                         style={{
                           display: 'flex',
@@ -829,17 +1007,20 @@ export default function App() {
                           marginBottom: '0.65rem',
                         }}
                       >
-                        <div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                            <strong style={{ fontSize: '1.02rem' }}>{lead.name}</strong>
-                            <span className={`sc-admin-pill sc-status-${lead.status}`}>{lead.status}</span>
-                            <span style={{ fontFamily: 'monospace', fontSize: '0.8rem', color: '#facc15' }}>
-                              {lead.reference_id}
-                            </span>
-                          </div>
-                          <div style={{ fontSize: '0.84rem', color: '#94a3b8', marginTop: '0.25rem' }}>
-                            {lead.email} · {lead.phone}
-                            {lead.business_name ? ` · ${lead.business_name}` : ''}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                          <span className="sc-avatar-chip">{lead.name.slice(0, 2).toUpperCase()}</span>
+                          <div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                              <strong style={{ fontSize: '1.02rem' }}>{lead.name}</strong>
+                              <span className={`sc-admin-pill sc-status-${lead.status}`}>{lead.status}</span>
+                              <span style={{ fontFamily: 'monospace', fontSize: '0.8rem', color: '#facc15' }}>
+                                {lead.reference_id}
+                              </span>
+                            </div>
+                            <div style={{ fontSize: '0.84rem', color: '#94a3b8', marginTop: '0.2rem' }}>
+                              {lead.email} · {lead.phone}
+                              {lead.business_name ? ` · ${lead.business_name}` : ''}
+                            </div>
                           </div>
                         </div>
 

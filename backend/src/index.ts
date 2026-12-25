@@ -11,20 +11,50 @@ import { handlePublicConfig, handleSubmitReview } from './publicContent';
 import { logSecurityEvent } from './schemaInit';
 import { handleVisitsRequest } from './visits';
 
+function getAdminCorsOrigin(request: Request): string | null {
+  const origin = request.headers.get('origin');
+  if (!origin) return null;
+  if (
+    origin === 'https://shristicodex-admin.shristicodexpvt.workers.dev' ||
+    origin.startsWith('http://localhost:') ||
+    origin.startsWith('http://127.0.0.1:')
+  ) {
+    return origin;
+  }
+  return null;
+}
+
 export default {
   async fetch(request: Request, env: BackendEnv): Promise<Response> {
     const url = new URL(request.url);
     const clientIp = getClientIp(request);
+    const corsOrigin = getAdminCorsOrigin(request);
+
+    if (request.method === 'OPTIONS' && corsOrigin) {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          'Access-Control-Allow-Origin': corsOrigin,
+          'Access-Control-Allow-Methods': 'GET, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+          'Access-Control-Max-Age': '86400',
+        },
+      });
+    }
 
     // Health check endpoint
     if (url.pathname === '/api/health') {
-      return jsonResponse({
-        ok: true,
-        service: 'shristicodex-backend',
-        dbConfigured: Boolean(env.DB),
-        emailConfigured: Boolean(env.RESEND_API_KEY),
-        turnstileConfigured: Boolean(env.TURNSTILE_SECRET_KEY),
-      });
+      return jsonResponse(
+        {
+          ok: true,
+          service: 'shristicodex-backend',
+          dbConfigured: Boolean(env.DB),
+          emailConfigured: Boolean(env.RESEND_API_KEY),
+          turnstileConfigured: Boolean(env.TURNSTILE_SECRET_KEY),
+        },
+        200,
+        corsOrigin ? { 'Access-Control-Allow-Origin': corsOrigin, Vary: 'Origin' } : {}
+      );
     }
 
     // Enforce origin check on state-changing API requests (CSRF protection)
@@ -59,7 +89,14 @@ export default {
 
     // Public dynamic config (packages, sites, active festival, approved reviews)
     if (url.pathname === '/api/public/config' && request.method === 'GET') {
-      return handlePublicConfig(env);
+      const res = await handlePublicConfig(env);
+      if (corsOrigin) {
+        const h = new Headers(res.headers);
+        h.set('Access-Control-Allow-Origin', corsOrigin);
+        h.set('Vary', 'Origin');
+        return new Response(res.body, { status: res.status, headers: h });
+      }
+      return res;
     }
 
     // Public client review submission (saved as pending for admin approval)
@@ -77,6 +114,10 @@ export default {
     const headers = new Headers(assetRes.headers);
     for (const [k, v] of Object.entries(SECURITY_HEADERS)) {
       headers.set(k, v);
+    }
+    if (corsOrigin && request.method === 'GET') {
+      headers.set('Access-Control-Allow-Origin', corsOrigin);
+      headers.set('Vary', 'Origin');
     }
 
     return new Response(assetRes.body, {
