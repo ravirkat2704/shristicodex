@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /thank-you
 
-Sitemap: https://shristicodex.netlify.app/sitemap.xml
+Sitemap: https://shristicodex.shristicodexpvt.workers.dev/sitemap.xml
