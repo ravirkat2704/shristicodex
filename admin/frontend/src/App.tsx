@@ -1,23 +1,37 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Calendar,
   CheckCircle2,
   Download,
   Eye,
   EyeOff,
+  Globe,
   LayoutDashboard,
   Lock,
   LogOut,
   Mail,
   MessageCircle,
+  Package,
   RefreshCw,
   Search,
   ShieldCheck,
+  Star,
   Trash2,
   Users,
 } from 'lucide-react';
+import {
+  FestivalsManager,
+  PackagesManager,
+  ReviewsManager,
+  SitesManager,
+  type FestivalRow,
+  type PackageRow,
+  type ReviewRow,
+  type SiteRow,
+} from './CmsManagers';
 
 type LeadStatus = 'new' | 'contacted' | 'quoted' | 'won' | 'closed';
-type AdminTab = 'overview' | 'leads' | 'system';
+type AdminTab = 'overview' | 'leads' | 'packages' | 'sites' | 'festivals' | 'reviews' | 'system';
 
 interface AdminUser {
   id: number;
@@ -79,6 +93,10 @@ export default function App() {
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [leads, setLeads] = useState<LeadRow[]>([]);
+  const [packages, setPackages] = useState<PackageRow[]>([]);
+  const [sites, setSites] = useState<SiteRow[]>([]);
+  const [festivals, setFestivals] = useState<FestivalRow[]>([]);
+  const [reviews, setReviews] = useState<ReviewRow[]>([]);
   const [statusFilter, setStatusFilter] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [savingId, setSavingId] = useState<number | null>(null);
@@ -92,10 +110,14 @@ export default function App() {
         if (status) params.set('status', status);
         if (query.trim()) params.set('q', query.trim());
 
-        const [healthRes, statsRes, leadsRes] = await Promise.all([
+        const [healthRes, statsRes, leadsRes, pkgRes, siteRes, festRes, revRes] = await Promise.all([
           fetch('/api/health', { credentials: 'include' }),
           fetch('/api/admin/stats', { credentials: 'include' }),
           fetch(`/api/admin/leads?${params.toString()}`, { credentials: 'include' }),
+          fetch('/api/admin/packages', { credentials: 'include' }),
+          fetch('/api/admin/sites', { credentials: 'include' }),
+          fetch('/api/admin/festivals', { credentials: 'include' }),
+          fetch('/api/admin/reviews', { credentials: 'include' }),
         ]);
 
         if (healthRes.ok) {
@@ -122,6 +144,10 @@ export default function App() {
         setAuthError('');
         setStats(statsData);
         setLeads(leadsData.leads || []);
+        if (pkgRes.ok) setPackages(((await pkgRes.json()) as { packages?: PackageRow[] }).packages || []);
+        if (siteRes.ok) setSites(((await siteRes.json()) as { sites?: SiteRow[] }).sites || []);
+        if (festRes.ok) setFestivals(((await festRes.json()) as { festivals?: FestivalRow[] }).festivals || []);
+        if (revRes.ok) setReviews(((await revRes.json()) as { reviews?: ReviewRow[] }).reviews || []);
       } catch {
         setAuthError('Network error while connecting to admin backend.');
       } finally {
@@ -436,6 +462,34 @@ export default function App() {
             </button>
             <button
               type="button"
+              className={`sc-admin-nav-btn ${activeTab === 'packages' ? 'active' : ''}`}
+              onClick={() => setActiveTab('packages')}
+            >
+              <Package size={17} /> Packages
+            </button>
+            <button
+              type="button"
+              className={`sc-admin-nav-btn ${activeTab === 'sites' ? 'active' : ''}`}
+              onClick={() => setActiveTab('sites')}
+            >
+              <Globe size={17} /> Websites
+            </button>
+            <button
+              type="button"
+              className={`sc-admin-nav-btn ${activeTab === 'festivals' ? 'active' : ''}`}
+              onClick={() => setActiveTab('festivals')}
+            >
+              <Calendar size={17} /> 2027 Festivals
+            </button>
+            <button
+              type="button"
+              className={`sc-admin-nav-btn ${activeTab === 'reviews' ? 'active' : ''}`}
+              onClick={() => setActiveTab('reviews')}
+            >
+              <Star size={17} /> Reviews ({reviews.filter((r) => r.status === 'pending').length})
+            </button>
+            <button
+              type="button"
               className={`sc-admin-nav-btn ${activeTab === 'system' ? 'active' : ''}`}
               onClick={() => setActiveTab('system')}
             >
@@ -457,6 +511,14 @@ export default function App() {
                 ? 'Dashboard Overview'
                 : activeTab === 'leads'
                 ? 'Leads CRM'
+                : activeTab === 'packages'
+                ? 'Packages & Pricing'
+                : activeTab === 'sites'
+                ? 'Live Websites Showcase'
+                : activeTab === 'festivals'
+                ? '2027 Indian Festival Themes'
+                : activeTab === 'reviews'
+                ? 'Client Reviews Moderation'
                 : 'System & Security'}
             </h1>
             <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '0.15rem' }}>
@@ -786,6 +848,50 @@ export default function App() {
                 })}
               </div>
             </>
+          )}
+
+          {activeTab === 'packages' && (
+            <PackagesManager
+              packages={packages}
+              onRefresh={() => loadDashboard()}
+              notify={(msg) => {
+                setSavedNotice(msg);
+                setTimeout(() => setSavedNotice(''), 2200);
+              }}
+            />
+          )}
+
+          {activeTab === 'sites' && (
+            <SitesManager
+              sites={sites}
+              onRefresh={() => loadDashboard()}
+              notify={(msg) => {
+                setSavedNotice(msg);
+                setTimeout(() => setSavedNotice(''), 2200);
+              }}
+            />
+          )}
+
+          {activeTab === 'festivals' && (
+            <FestivalsManager
+              festivals={festivals}
+              onRefresh={() => loadDashboard()}
+              notify={(msg) => {
+                setSavedNotice(msg);
+                setTimeout(() => setSavedNotice(''), 2200);
+              }}
+            />
+          )}
+
+          {activeTab === 'reviews' && (
+            <ReviewsManager
+              reviews={reviews}
+              onRefresh={() => loadDashboard()}
+              notify={(msg) => {
+                setSavedNotice(msg);
+                setTimeout(() => setSavedNotice(''), 2200);
+              }}
+            />
           )}
 
           {activeTab === 'system' && (

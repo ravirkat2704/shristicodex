@@ -5,6 +5,7 @@ import { Menu, X, ArrowUpRight, Moon, Sun } from 'lucide-react';
 import { IndiaFlagWave, SantaCap, WhatsAppIcon } from './BrandIcons';
 import { SITE } from '../data/site';
 import { useApp } from '../context/AppContext';
+import { usePublicData } from '../context/PublicDataContext';
 import type { Language } from '../i18n/types';
 import { buildWhatsAppUrl, DEFAULT_WHATSAPP_MESSAGE } from '../utils/whatsapp';
 
@@ -19,11 +20,11 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   const { theme, toggleTheme, lang, setLang, t } = useApp();
+  const { activeFestival } = usePublicData();
 
   const navItems = [
     { label: t.nav.services, to: '/services' },
     { label: t.nav.work, to: '/work' },
-    { label: t.nav.process, to: '/process' },
     { label: t.nav.pricing, to: '/pricing' },
     { label: t.nav.about, to: '/about' },
     { label: t.nav.faq, to: '/faq' },
@@ -57,9 +58,11 @@ export function Navbar() {
   return (
     <>
       <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
-        <div className="festive-banner" aria-label="Season's Greetings">
-          <span>❄️ Merry Christmas &amp; Happy New Year 2027 from {SITE.brandName}! ✨</span>
-        </div>
+        {activeFestival && (
+          <div className="festive-banner" aria-label="Festival Greeting">
+            <span>{activeFestival.banner_text}</span>
+          </div>
+        )}
         <div className="header-cyber-line" aria-hidden="true" />
         <div className="container nav-inner">
           <div className="brand-cluster">
@@ -77,7 +80,7 @@ export function Navbar() {
                   width={38}
                   height={38}
                 />
-                <SantaCap size={26} />
+                {activeFestival?.effect_type === 'christmas' && <SantaCap size={26} />}
               </span>
               <div className="brand-text">
                 <span className="brand-name">{SITE.brandName}</span>

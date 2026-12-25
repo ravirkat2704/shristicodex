@@ -7,6 +7,7 @@ import {
   readJsonBody,
 } from './security';
 import { processEnquiry, type EnquiryPayload } from './enquiry';
+import { handlePublicConfig, handleSubmitReview } from './publicContent';
 import { handleVisitsRequest } from './visits';
 
 export default {
@@ -45,6 +46,16 @@ export default {
       }
       const result = await processEnquiry(parsed.data, clientIp, env);
       return jsonResponse(result.body, result.status);
+    }
+
+    // Public dynamic config (packages, sites, active festival, approved reviews)
+    if (url.pathname === '/api/public/config' && request.method === 'GET') {
+      return handlePublicConfig(env);
+    }
+
+    // Public client review submission (saved as pending for admin approval)
+    if (url.pathname === '/api/reviews' && request.method === 'POST') {
+      return handleSubmitReview(request, clientIp, env);
     }
 
     // D1-backed visitor counter endpoint

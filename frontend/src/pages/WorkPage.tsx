@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { AmbientAurora, Reveal } from '../components/MotionPrimitives';
 import { BrowserMockup } from '../components/BrowserMockup';
 import { LiveShowcase } from '../components/LiveShowcase';
@@ -112,6 +112,44 @@ export function WorkPage() {
                       {t.pages.work.exploreCaseStudy} <ArrowRight size={15} />
                     </Link>
                   </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Merged Development Process Section */}
+      <section id="process" className="section section-paper tech-grid-light">
+        <div className="container">
+          <div className="section-header">
+            <Reveal>
+              <span className="eyebrow eyebrow-light">{t.pages.process.eyebrow}</span>
+              <h2 className="display-lg" style={{ marginTop: 14 }}>
+                {t.pages.process.titlePrefix}
+                <span className="text-gradient">{t.pages.process.titleAccent}</span>
+              </h2>
+              <p className="section-desc">{t.pages.process.lead}</p>
+            </Reveal>
+          </div>
+          <div className="grid-2">
+            {t.processSteps.map((item, idx) => (
+              <Reveal key={item.step} delay={idx * 0.08}>
+                <article className="card-light process-step-card" style={{ padding: 32 }}>
+                  <div className="step-number">{item.step}</div>
+                  <div className="step-subtitle">{item.subtitle}</div>
+                  <h3 className="display-md" style={{ marginBottom: 12 }}>
+                    {item.title}
+                  </h3>
+                  <p style={{ color: 'var(--text-muted)', marginBottom: 20 }}>{item.description}</p>
+                  <ul className="check-list" style={{ marginTop: 'auto' }}>
+                    {item.deliverables.map((del) => (
+                      <li key={del}>
+                        <Check size={16} />
+                        <span>{del}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </article>
               </Reveal>
             ))}

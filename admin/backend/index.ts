@@ -1,4 +1,6 @@
-import type { AdminEnv, D1Database, LeadStatus } from './types';
+import type { AdminEnv, LeadStatus } from './types';
+import { ensureAllTablesAndSeeds } from '../../backend/src/schemaInit';
+import { handleCmsAdminRoute } from './cms';
 import {
   authenticateWithCredentials,
   buildSessionCookie,
@@ -75,70 +77,6 @@ async function readJson<T>(request: Request, maxBytes = 16_384): Promise<T | nul
   }
 }
 
-let schemaInitialized = false;
-
-async function ensureSchema(db: D1Database): Promise<void> {
-  if (schemaInitialized) return;
-  await db
-    .prepare(
-      `CREATE TABLE IF NOT EXISTS leads (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        reference_id TEXT NOT NULL UNIQUE,
-        form_type TEXT NOT NULL CHECK (form_type IN ('quote', 'contact')),
-        name TEXT NOT NULL,
-        email TEXT NOT NULL,
-        phone TEXT NOT NULL,
-        business_name TEXT DEFAULT '',
-        project_type TEXT DEFAULT '',
-        budget TEXT DEFAULT '',
-        timeline TEXT DEFAULT '',
-        reference_url TEXT DEFAULT '',
-        enquiry_type TEXT DEFAULT '',
-        subject TEXT DEFAULT '',
-        message TEXT NOT NULL,
-        status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'contacted', 'quoted', 'won', 'closed')),
-        notes TEXT DEFAULT '',
-        client_ip TEXT DEFAULT '',
-        created_at TEXT NOT NULL DEFAULT (datetime('now')),
-        updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-      )`
-    )
-    .run();
-  await db
-    .prepare(
-      `CREATE TABLE IF NOT EXISTS site_stats (
-        stat_key TEXT PRIMARY KEY,
-        stat_value INTEGER NOT NULL DEFAULT 0,
-        updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-      )`
-    )
-    .run();
-  await db
-    .prepare(
-      `CREATE TABLE IF NOT EXISTS admin_users (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        email TEXT NOT NULL UNIQUE,
-        password_hash TEXT NOT NULL,
-        role TEXT NOT NULL DEFAULT 'owner',
-        created_at TEXT NOT NULL DEFAULT (datetime('now'))
-      )`
-    )
-    .run();
-  await db
-    .prepare(
-      `CREATE TABLE IF NOT EXISTS admin_sessions (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER NOT NULL,
-        token_hash TEXT NOT NULL UNIQUE,
-        expires_at TEXT NOT NULL,
-        created_at TEXT NOT NULL DEFAULT (datetime('now')),
-        FOREIGN KEY (user_id) REFERENCES admin_users(id) ON DELETE CASCADE
-      )`
-    )
-    .run();
-  schemaInitialized = true;
-}
-
 export default {
   async fetch(request: Request, env: AdminEnv): Promise<Response> {
     try {
@@ -186,7 +124,7 @@ export default {
       }
 
       if (env.DB) {
-        await ensureSchema(env.DB);
+        await ensureAllTablesAndSeeds(env.DB);
       }
 
       const body = await readJson<{ email?: string; password?: string }>(request, 4096);
@@ -230,7 +168,7 @@ export default {
     // GET /api/auth/me
     if (url.pathname === '/api/auth/me' && request.method === 'GET') {
       if (env.DB) {
-        await ensureSchema(env.DB);
+        await ensureAllTablesAndSeeds(env.DB);
       }
       const user = await getAuthenticatedAdmin(request, env);
       if (!user) {
@@ -253,6 +191,10 @@ export default {
       if (!env.DB) {
         return jsonRes({ ok: false, error: 'D1 database (DB binding) is not configured yet.' }, 503);
       }
+      await ensureAllTablesAndSeeds(env.DB);
+
+      const cmsRes = await handleCmsAdminRoute(request, url, env, jsonRes, readJson);
+      if (cmsRes) return cmsRes;
 
       // GET /api/admin/stats
       if (url.pathname === '/api/admin/stats' && request.method === 'GET') {

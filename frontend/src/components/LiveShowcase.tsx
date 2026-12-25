@@ -2,14 +2,45 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ExternalLink, Monitor, Smartphone, Sparkles, ArrowUpRight } from 'lucide-react';
 import { WhatsAppIcon } from './BrandIcons';
-import { LIVE_SHOWCASE_SITES } from '../data/portfolio';
+import { LIVE_SHOWCASE_SITES, type LiveShowcaseSite } from '../data/portfolio';
+import { usePublicData } from '../context/PublicDataContext';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { Reveal } from './MotionPrimitives';
 
 const DESKTOP_VIEWPORT_WIDTH = 1280;
 
+function parseJsonList(raw: string): string[] {
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
 export function LiveShowcase() {
-  const [activeId, setActiveId] = useState(LIVE_SHOWCASE_SITES[0].id);
+  const { sites: dbSites } = usePublicData();
+  const showcaseSites: LiveShowcaseSite[] =
+    dbSites.length > 0
+      ? dbSites.map((s, idx) => {
+          const fallback = LIVE_SHOWCASE_SITES.find((f) => f.id === s.slug);
+          return {
+            id: s.slug,
+            title: s.title,
+            category: s.category,
+            url: s.live_url,
+            mobilePreviewImage: fallback?.mobilePreviewImage || '/images/work/aurelle-cafe-mobile.jpg',
+            tagline: s.tagline,
+            highlights: parseJsonList(s.highlights_json),
+            accent: fallback?.accent || (['cyan', 'violet', 'blue'] as const)[idx % 3],
+            whatsappText:
+              fallback?.whatsappText ||
+              `Hi ShristiCodex, I saw the ${s.title} live website demo and want something similar.`,
+          };
+        })
+      : LIVE_SHOWCASE_SITES;
+
+  const [activeId, setActiveId] = useState(showcaseSites[0].id);
   const [viewport, setViewport] = useState<'desktop' | 'mobile'>('desktop');
   const [isNarrowScreen, setIsNarrowScreen] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
@@ -18,7 +49,7 @@ export function LiveShowcase() {
   const stageRef = useRef<HTMLDivElement>(null);
   const [stageWidth, setStageWidth] = useState(1180);
 
-  const activeSite = LIVE_SHOWCASE_SITES.find((s) => s.id === activeId) ?? LIVE_SHOWCASE_SITES[0];
+  const activeSite = showcaseSites.find((s) => s.id === activeId) ?? showcaseSites[0];
 
   useEffect(() => {
     const onResize = () => setIsNarrowScreen(window.innerWidth < 768);
@@ -55,7 +86,7 @@ export function LiveShowcase() {
     <div className="live-showcase-wrap">
       <div className="live-showcase-controls">
         <div className="live-site-tabs" role="tablist" aria-label="Live website demos">
-          {LIVE_SHOWCASE_SITES.map((site) => {
+          {showcaseSites.map((site) => {
             const isActive = site.id === activeId;
             return (
               <button

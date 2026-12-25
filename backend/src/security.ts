@@ -7,7 +7,7 @@ export const SECURITY_HEADERS: Record<string, string> = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
   'Content-Security-Policy':
-    "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://abacus.jasoncameron.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; frame-src https://aurelle-cafe.vercel.app https://vayrafashion.vercel.app https://sip-crumb-theta.vercel.app https://estate-india.vercel.app https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+    "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://abacus.jasoncameron.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; frame-src https:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
 };
 
 export function jsonResponse(

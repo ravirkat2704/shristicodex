@@ -1,6 +1,4 @@
 -- ShristiCodex D1 Database Schema (SQLite)
--- Apply locally:  npx wrangler d1 execute shristicodex-db --local --file=backend/schema.sql
--- Apply remote:   npx wrangler d1 execute shristicodex-db --remote --file=backend/schema.sql
 
 CREATE TABLE IF NOT EXISTS leads (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -54,3 +52,61 @@ CREATE TABLE IF NOT EXISTS admin_sessions (
 
 CREATE INDEX IF NOT EXISTS idx_admin_sessions_token ON admin_sessions (token_hash);
 CREATE INDEX IF NOT EXISTS idx_admin_sessions_expires ON admin_sessions (expires_at);
+
+CREATE TABLE IF NOT EXISTS packages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL CHECK (kind IN ('project', 'care')),
+  slug TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  price_label TEXT NOT NULL,
+  subtitle TEXT DEFAULT '',
+  badge TEXT DEFAULT '',
+  description TEXT NOT NULL,
+  features_json TEXT NOT NULL DEFAULT '[]',
+  plan_param TEXT DEFAULT '',
+  whatsapp_text TEXT DEFAULT '',
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  is_active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS showcase_sites (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  category TEXT NOT NULL,
+  live_url TEXT NOT NULL,
+  tagline TEXT NOT NULL,
+  highlights_json TEXT NOT NULL DEFAULT '[]',
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  is_active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS reviews (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  client_name TEXT NOT NULL,
+  project_name TEXT NOT NULL,
+  rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  message TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+  client_ip TEXT DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_reviews_status ON reviews (status, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS festival_themes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  start_date TEXT NOT NULL,
+  end_date TEXT NOT NULL,
+  banner_text TEXT NOT NULL,
+  effect_type TEXT NOT NULL,
+  accent_primary TEXT DEFAULT '#eab308',
+  accent_secondary TEXT DEFAULT '#38bdf8',
+  is_enabled INTEGER NOT NULL DEFAULT 1,
+  is_forced INTEGER NOT NULL DEFAULT 0,
+  sort_order INTEGER NOT NULL DEFAULT 0
+);

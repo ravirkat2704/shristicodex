@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
+import { PublicDataProvider } from './context/PublicDataContext';
 import { Layout } from './components/Layout';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { HomePage } from './pages/HomePage';
@@ -9,7 +10,6 @@ const ServicesPage = lazy(() => import('./pages/ServicesPage').then((m) => ({ de
 const WorkPage = lazy(() => import('./pages/WorkPage').then((m) => ({ default: m.WorkPage })));
 const CaseStudyPage = lazy(() => import('./pages/CaseStudyPage').then((m) => ({ default: m.CaseStudyPage })));
 const PricingPage = lazy(() => import('./pages/PricingPage').then((m) => ({ default: m.PricingPage })));
-const ProcessPage = lazy(() => import('./pages/ProcessPage').then((m) => ({ default: m.ProcessPage })));
 const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })));
 const FaqPage = lazy(() => import('./pages/FaqPage').then((m) => ({ default: m.FaqPage })));
 const QuotePage = lazy(() => import('./pages/QuotePage').then((m) => ({ default: m.QuotePage })));
@@ -30,7 +30,8 @@ function PageLoader() {
 export default function App() {
   return (
     <AppProvider>
-      <BrowserRouter>
+      <PublicDataProvider>
+        <BrowserRouter>
         <Layout>
           <ErrorBoundary>
             <Suspense fallback={<PageLoader />}>
@@ -41,7 +42,7 @@ export default function App() {
                 <Route path="/work" element={<WorkPage />} />
                 <Route path="/work/:slug" element={<CaseStudyPage />} />
                 <Route path="/pricing" element={<PricingPage />} />
-                <Route path="/process" element={<ProcessPage />} />
+                <Route path="/process" element={<Navigate to="/work#process" replace />} />
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/faq" element={<FaqPage />} />
                 <Route path="/quote" element={<QuotePage />} />
@@ -54,7 +55,8 @@ export default function App() {
             </Suspense>
           </ErrorBoundary>
         </Layout>
-      </BrowserRouter>
+        </BrowserRouter>
+      </PublicDataProvider>
     </AppProvider>
   );
 }

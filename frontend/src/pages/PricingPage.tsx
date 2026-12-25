@@ -3,13 +3,54 @@ import { ArrowUpRight, Check } from 'lucide-react';
 import { WhatsAppIcon } from '../components/BrandIcons';
 import { AmbientAurora, Reveal } from '../components/MotionPrimitives';
 import { CtaBanner } from '../components/CtaBanner';
-import { PROJECT_PRICING } from '../data/pricing';
+import { PROJECT_PRICING, type ProjectPricingTier } from '../data/pricing';
 import { useApp } from '../context/AppContext';
+import { usePublicData } from '../context/PublicDataContext';
 import { usePageSeo } from '../utils/seo';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 
+function parseFeatures(raw: string): string[] {
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
 export function PricingPage() {
   const { t } = useApp();
+  const { packages } = usePublicData();
+
+  const dbProjectTiers: ProjectPricingTier[] = packages
+    .filter((p) => p.kind === 'project')
+    .map((p) => ({
+      id: p.slug,
+      title: p.title,
+      priceLabel: p.price_label,
+      startingAt: p.subtitle,
+      badge: p.badge || undefined,
+      description: p.description,
+      includes: parseFeatures(p.features_json),
+      planParam: p.plan_param || p.title,
+      whatsappText: p.whatsapp_text || `Hi ShristiCodex, I would like a quote for ${p.title}.`,
+    }));
+
+  const dbCarePlans = packages
+    .filter((p) => p.kind === 'care')
+    .map((p) => ({
+      id: p.slug,
+      title: p.title,
+      annualPrice: p.price_label,
+      monthlyEquivalent: p.subtitle,
+      badge: p.badge || undefined,
+      description: p.description,
+      features: parseFeatures(p.features_json),
+      planParam: p.plan_param || p.title,
+    }));
+
+  const projectTiers = dbProjectTiers.length > 0 ? dbProjectTiers : PROJECT_PRICING;
+  const carePlans = dbCarePlans.length > 0 ? dbCarePlans : t.carePlans;
   usePageSeo({
     title: 'Pricing — Project Quotes & Annual Website Care',
     description:
@@ -49,7 +90,7 @@ export function PricingPage() {
           </div>
 
           <div className="grid-3">
-            {PROJECT_PRICING.map((tier, idx) => (
+            {projectTiers.map((tier, idx) => (
               <Reveal key={tier.id} delay={idx * 0.08}>
                 <div className={`card-light pricing-card ${tier.badge ? 'is-featured' : ''}`}>
                   {tier.badge && <span className="pricing-badge">{tier.badge}</span>}
@@ -122,7 +163,7 @@ export function PricingPage() {
           </div>
 
           <div className="grid-3">
-            {t.carePlans.map((plan, idx) => (
+            {carePlans.map((plan, idx) => (
               <Reveal key={plan.id} delay={idx * 0.08}>
                 <div className={`card-light pricing-card ${plan.badge ? 'is-featured' : ''}`}>
                   {plan.badge && <span className="pricing-badge">{plan.badge}</span>}
