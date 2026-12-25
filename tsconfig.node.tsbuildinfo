@@ -1,1 +1,1 @@
-{"root":["./vite.config.ts","./api/_enquiryhandler.ts","./api/enquiry.ts","./netlify/functions/enquiry.ts","./functions/api/enquiry.ts"],"version":"5.9.3"}
+{"root":["./vite.config.ts","./api/_enquiryhandler.ts","./api/enquiry.ts","./netlify/functions/enquiry.ts","./functions/api/enquiry.ts","./worker/index.ts"],"version":"5.9.3"}
