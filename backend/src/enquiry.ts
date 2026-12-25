@@ -1,5 +1,6 @@
 import type { BackendEnv } from './types';
 import { clean, escapeHtml, isRateLimited, verifyTurnstile } from './security';
+import { logSecurityEvent } from './schemaInit';
 
 export interface EnquiryPayload {
   formType?: 'quote' | 'contact';
@@ -50,10 +51,12 @@ export async function processEnquiry(
 ): Promise<EnquiryResult> {
   // Honeypot check: silently accept bots without storing or sending email
   if (clean(payload.website, 200).length > 0) {
+    await logSecurityEvent(env.DB, 'honeypot_bot', 'low', clientIp, '/api/enquiry', 'Bot filled honeypot field');
     return { status: 200, body: { ok: true } };
   }
 
   if (isRateLimited(`enquiry:${clientIp}`, 5, 60_000)) {
+    await logSecurityEvent(env.DB, 'rate_limit', 'medium', clientIp, '/api/enquiry', 'Exceeded 5 enquiries/min');
     return {
       status: 429,
       body: { ok: false, error: 'Too many requests. Please wait a minute or message us on WhatsApp.' },
@@ -67,6 +70,7 @@ export async function processEnquiry(
       env.TURNSTILE_SECRET_KEY
     );
     if (!validTurnstile) {
+      await logSecurityEvent(env.DB, 'turnstile_failed', 'medium', clientIp, '/api/enquiry', 'Turnstile verification failed');
       return {
         status: 400,
         body: { ok: false, error: 'Verification failed. Please refresh and try again.' },

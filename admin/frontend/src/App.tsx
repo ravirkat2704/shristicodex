@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Activity,
   Calendar,
   CheckCircle2,
   Download,
@@ -14,6 +15,7 @@ import {
   Package,
   RefreshCw,
   Search,
+  ShieldAlert,
   ShieldCheck,
   Star,
   Trash2,
@@ -29,6 +31,7 @@ import {
   type ReviewRow,
   type SiteRow,
 } from './CmsManagers';
+import { HealthMonitor, type SiteHealthData } from './HealthMonitor';
 
 type LeadStatus = 'new' | 'contacted' | 'quoted' | 'won' | 'closed';
 type AdminTab = 'overview' | 'leads' | 'packages' | 'sites' | 'festivals' | 'reviews' | 'system';
@@ -66,11 +69,6 @@ interface AdminStats {
   totalVisits: number;
 }
 
-interface HealthStatus {
-  ok: boolean;
-  dbConfigured: boolean;
-}
-
 const STATUSES: LeadStatus[] = ['new', 'contacted', 'quoted', 'won', 'closed'];
 
 function csvEscape(val: unknown): string {
@@ -90,8 +88,9 @@ export default function App() {
 
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [loading, setLoading] = useState(false);
+  const [checkingHealth, setCheckingHealth] = useState(false);
   const [stats, setStats] = useState<AdminStats | null>(null);
-  const [health, setHealth] = useState<HealthStatus | null>(null);
+  const [siteHealth, setSiteHealth] = useState<SiteHealthData | null>(null);
   const [leads, setLeads] = useState<LeadRow[]>([]);
   const [packages, setPackages] = useState<PackageRow[]>([]);
   const [sites, setSites] = useState<SiteRow[]>([]);
@@ -102,6 +101,18 @@ export default function App() {
   const [savingId, setSavingId] = useState<number | null>(null);
   const [savedNotice, setSavedNotice] = useState('');
 
+  const runLiveHealthCheck = useCallback(async () => {
+    setCheckingHealth(true);
+    try {
+      const res = await fetch('/api/admin/site-health', { credentials: 'include' });
+      if (res.ok) {
+        setSiteHealth((await res.json()) as SiteHealthData);
+      }
+    } finally {
+      setCheckingHealth(false);
+    }
+  }, []);
+
   const loadDashboard = useCallback(
     async (status = statusFilter, query = searchQuery) => {
       setLoading(true);
@@ -110,19 +121,15 @@ export default function App() {
         if (status) params.set('status', status);
         if (query.trim()) params.set('q', query.trim());
 
-        const [healthRes, statsRes, leadsRes, pkgRes, siteRes, festRes, revRes] = await Promise.all([
-          fetch('/api/health', { credentials: 'include' }),
+        const [statsRes, leadsRes, pkgRes, siteRes, festRes, revRes, siteHealthRes] = await Promise.all([
           fetch('/api/admin/stats', { credentials: 'include' }),
           fetch(`/api/admin/leads?${params.toString()}`, { credentials: 'include' }),
           fetch('/api/admin/packages', { credentials: 'include' }),
           fetch('/api/admin/sites', { credentials: 'include' }),
           fetch('/api/admin/festivals', { credentials: 'include' }),
           fetch('/api/admin/reviews', { credentials: 'include' }),
+          fetch('/api/admin/site-health', { credentials: 'include' }),
         ]);
-
-        if (healthRes.ok) {
-          setHealth((await healthRes.json()) as HealthStatus);
-        }
 
         if (statsRes.status === 401 || leadsRes.status === 401) {
           setUser(null);
@@ -148,6 +155,7 @@ export default function App() {
         if (siteRes.ok) setSites(((await siteRes.json()) as { sites?: SiteRow[] }).sites || []);
         if (festRes.ok) setFestivals(((await festRes.json()) as { festivals?: FestivalRow[] }).festivals || []);
         if (revRes.ok) setReviews(((await revRes.json()) as { reviews?: ReviewRow[] }).reviews || []);
+        if (siteHealthRes.ok) setSiteHealth((await siteHealthRes.json()) as SiteHealthData);
       } catch {
         setAuthError('Network error while connecting to admin backend.');
       } finally {
@@ -493,7 +501,7 @@ export default function App() {
               className={`sc-admin-nav-btn ${activeTab === 'system' ? 'active' : ''}`}
               onClick={() => setActiveTab('system')}
             >
-              <ShieldCheck size={17} /> System & Security
+              <Activity size={17} /> Health &amp; Security
             </button>
           </nav>
         </div>
@@ -519,7 +527,7 @@ export default function App() {
                 ? '2027 Indian Festival Themes'
                 : activeTab === 'reviews'
                 ? 'Client Reviews Moderation'
-                : 'System & Security'}
+                : 'Live Site Health & Security'}
             </h1>
             <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '0.15rem' }}>
               Dedicated Admin Worker · Shared Cloudflare D1
@@ -527,6 +535,17 @@ export default function App() {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+            {siteHealth && (
+              <button
+                type="button"
+                className={`sc-admin-pill ${siteHealth.summary.allOperational ? 'sc-pill-ok' : 'sc-pill-danger'}`}
+                style={{ border: 0, cursor: 'pointer' }}
+                onClick={() => setActiveTab('system')}
+              >
+                <Activity size={13} />
+                {siteHealth.summary.upCount}/{siteHealth.summary.totalCount} Pages UP · {siteHealth.security.threatLevel}
+              </button>
+            )}
             {savedNotice && (
               <span
                 style={{
@@ -576,42 +595,85 @@ export default function App() {
 
           {activeTab === 'overview' && (
             <>
+              <div className="sc-pulse-strip">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+                  <span className={`sc-admin-pill ${siteHealth?.summary.allOperational ? 'sc-pill-ok' : 'sc-pill-warn'}`}>
+                    <Activity size={13} />
+                    {siteHealth
+                      ? `${siteHealth.summary.upCount}/${siteHealth.summary.totalCount} User Pages Operational`
+                      : 'Checking Site Health...'}
+                  </span>
+                  <span className={`sc-admin-pill ${siteHealth?.security.threatLevel === 'Normal' ? 'sc-pill-ok' : 'sc-pill-danger'}`}>
+                    {siteHealth?.security.threatLevel === 'Normal' ? <ShieldCheck size={13} /> : <ShieldAlert size={13} />}
+                    Security: {siteHealth?.security.threatLevel || 'Normal'} ({siteHealth?.security.blocked24h ?? 0} blocked 24h)
+                  </span>
+                  {siteHealth && (
+                    <span style={{ fontSize: '0.82rem', color: '#94a3b8' }}>
+                      Avg Latency: <strong style={{ color: '#38bdf8' }}>{siteHealth.summary.avgLatencyMs} ms</strong>
+                    </span>
+                  )}
+                </div>
+                <button type="button" className="sc-admin-btn-ghost" onClick={() => setActiveTab('system')}>
+                  Inspect Health &amp; Attacks →
+                </button>
+              </div>
+
               <div className="sc-admin-kpi-grid">
                 <div className="sc-admin-card">
-                  <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Total Leads</div>
-                  <div style={{ fontSize: '1.75rem', fontWeight: 700, marginTop: '0.3rem' }}>
-                    {stats?.totalLeads ?? 0}
-                  </div>
+                  <div className="sc-kpi-label">Total Leads</div>
+                  <div className="sc-kpi-value">{stats?.totalLeads ?? 0}</div>
                 </div>
                 <div className="sc-admin-card">
-                  <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>New Enquiries</div>
-                  <div style={{ fontSize: '1.75rem', fontWeight: 700, marginTop: '0.3rem', color: '#60a5fa' }}>
-                    {stats?.byStatus.new ?? 0}
-                  </div>
+                  <div className="sc-kpi-label">New Enquiries</div>
+                  <div className="sc-kpi-value" style={{ color: '#60a5fa' }}>{stats?.byStatus.new ?? 0}</div>
                 </div>
                 <div className="sc-admin-card">
-                  <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Quoted</div>
-                  <div style={{ fontSize: '1.75rem', fontWeight: 700, marginTop: '0.3rem', color: '#facc15' }}>
-                    {stats?.byStatus.quoted ?? 0}
-                  </div>
+                  <div className="sc-kpi-label">Quoted</div>
+                  <div className="sc-kpi-value" style={{ color: '#facc15' }}>{stats?.byStatus.quoted ?? 0}</div>
                 </div>
                 <div className="sc-admin-card">
-                  <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Won Projects</div>
-                  <div style={{ fontSize: '1.75rem', fontWeight: 700, marginTop: '0.3rem', color: '#4ade80' }}>
-                    {stats?.byStatus.won ?? 0}
-                  </div>
+                  <div className="sc-kpi-label">Won Projects</div>
+                  <div className="sc-kpi-value" style={{ color: '#4ade80' }}>{stats?.byStatus.won ?? 0}</div>
                 </div>
                 <div className="sc-admin-card">
-                  <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Win Rate</div>
-                  <div style={{ fontSize: '1.75rem', fontWeight: 700, marginTop: '0.3rem' }}>
-                    {winRate}
-                  </div>
+                  <div className="sc-kpi-label">Win Rate</div>
+                  <div className="sc-kpi-value">{winRate}</div>
                 </div>
                 <div className="sc-admin-card">
-                  <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>D1 Site Visits</div>
-                  <div style={{ fontSize: '1.75rem', fontWeight: 700, marginTop: '0.3rem' }}>
-                    {stats?.totalVisits ?? 0}
-                  </div>
+                  <div className="sc-kpi-label">D1 Site Visits</div>
+                  <div className="sc-kpi-value" style={{ color: '#38bdf8' }}>{stats?.totalVisits ?? 0}</div>
+                </div>
+              </div>
+
+              <div className="sc-admin-card" style={{ marginBottom: '1.25rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+                  <strong style={{ fontSize: '0.95rem' }}>Lead Pipeline Distribution</strong>
+                  <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
+                    Pending Reviews: {reviews.filter((r) => r.status === 'pending').length}
+                  </span>
+                </div>
+                <div className="sc-funnel-bar">
+                  {(['new', 'contacted', 'quoted', 'won', 'closed'] as LeadStatus[]).map((st) => {
+                    const count = stats?.byStatus[st] ?? 0;
+                    const pct = stats && stats.totalLeads > 0 ? (count / stats.totalLeads) * 100 : 0;
+                    const colors: Record<LeadStatus, string> = {
+                      new: '#3b82f6',
+                      contacted: '#a855f7',
+                      quoted: '#eab308',
+                      won: '#22c55e',
+                      closed: '#64748b',
+                    };
+                    return pct > 0 ? (
+                      <div key={st} style={{ width: `${pct}%`, background: colors[st] }} title={`${st}: ${count}`} />
+                    ) : null;
+                  })}
+                </div>
+                <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', fontSize: '0.78rem', color: '#94a3b8' }}>
+                  <span>● New: {stats?.byStatus.new ?? 0}</span>
+                  <span>● Contacted: {stats?.byStatus.contacted ?? 0}</span>
+                  <span>● Quoted: {stats?.byStatus.quoted ?? 0}</span>
+                  <span>● Won: {stats?.byStatus.won ?? 0}</span>
+                  <span>● Closed: {stats?.byStatus.closed ?? 0}</span>
                 </div>
               </div>
 
@@ -895,33 +957,11 @@ export default function App() {
           )}
 
           {activeTab === 'system' && (
-            <div className="sc-admin-kpi-grid">
-              <div className="sc-admin-card">
-                <div style={{ fontSize: '0.82rem', color: '#94a3b8' }}>Shared D1 Database</div>
-                <div
-                  style={{
-                    fontSize: '1.15rem',
-                    fontWeight: 700,
-                    marginTop: '0.4rem',
-                    color: health?.dbConfigured ? '#4ade80' : '#f87171',
-                  }}
-                >
-                  {health?.dbConfigured ? 'Connected' : 'Not Bound Yet'}
-                </div>
-              </div>
-              <div className="sc-admin-card">
-                <div style={{ fontSize: '0.82rem', color: '#94a3b8' }}>Session Security</div>
-                <div style={{ fontSize: '1.15rem', fontWeight: 700, marginTop: '0.4rem', color: '#4ade80' }}>
-                  HttpOnly + PBKDF2
-                </div>
-              </div>
-              <div className="sc-admin-card">
-                <div style={{ fontSize: '0.82rem', color: '#94a3b8' }}>Search Indexing</div>
-                <div style={{ fontSize: '1.15rem', fontWeight: 700, marginTop: '0.4rem', color: '#4ade80' }}>
-                  Blocked (noindex)
-                </div>
-              </div>
-            </div>
+            <HealthMonitor
+              healthData={siteHealth}
+              checking={checkingHealth}
+              onRunCheck={runLiveHealthCheck}
+            />
           )}
         </main>
       </div>

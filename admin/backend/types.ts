@@ -18,6 +18,7 @@ export interface AdminEnv {
   DB?: D1Database;
   ADMIN_EMAIL?: string;
   ADMIN_PASSWORD?: string;
+  PUBLIC_SITE_URL?: string;
 }
 
 export type LeadStatus = 'new' | 'contacted' | 'quoted' | 'won' | 'closed';

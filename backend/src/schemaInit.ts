@@ -313,6 +313,20 @@ export async function ensureAllTablesAndSeeds(db: D1LikeDatabase): Promise<void>
     )
     .run();
 
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS security_events (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        event_type TEXT NOT NULL,
+        severity TEXT NOT NULL DEFAULT 'medium' CHECK (severity IN ('low', 'medium', 'high')),
+        ip_address TEXT DEFAULT '',
+        path TEXT DEFAULT '',
+        details TEXT DEFAULT '',
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      )`
+    )
+    .run();
+
   // Seed 2027 festivals once if table is empty
   const festCount = await db
     .prepare(`SELECT COUNT(*) as total FROM festival_themes`)
@@ -365,4 +379,33 @@ export async function ensureAllTablesAndSeeds(db: D1LikeDatabase): Promise<void>
   }
 
   initialized = true;
+}
+
+export async function logSecurityEvent(
+  db: D1LikeDatabase | undefined,
+  eventType: string,
+  severity: 'low' | 'medium' | 'high',
+  ipAddress: string,
+  path: string,
+  details: string
+): Promise<void> {
+  if (!db) return;
+  try {
+    await ensureAllTablesAndSeeds(db);
+    await db
+      .prepare(
+        `INSERT INTO security_events (event_type, severity, ip_address, path, details)
+         VALUES (?, ?, ?, ?, ?)`
+      )
+      .bind(
+        eventType.slice(0, 60),
+        severity,
+        ipAddress.slice(0, 80),
+        path.slice(0, 160),
+        details.slice(0, 300)
+      )
+      .run();
+  } catch {
+    // Never break request flow if logging fails
+  }
 }

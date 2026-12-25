@@ -8,6 +8,7 @@ import {
 } from './security';
 import { processEnquiry, type EnquiryPayload } from './enquiry';
 import { handlePublicConfig, handleSubmitReview } from './publicContent';
+import { logSecurityEvent } from './schemaInit';
 import { handleVisitsRequest } from './visits';
 
 export default {
@@ -32,6 +33,14 @@ export default {
       (request.method === 'POST' || request.method === 'PATCH' || request.method === 'DELETE') &&
       !isAllowedOrigin(request, env)
     ) {
+      await logSecurityEvent(
+        env.DB,
+        'csrf_blocked',
+        'high',
+        clientIp,
+        url.pathname,
+        `Blocked cross-origin ${request.method} from ${request.headers.get('origin') || 'unknown'}`
+      );
       return jsonResponse({ ok: false, error: 'Origin not allowed.' }, 403);
     }
 

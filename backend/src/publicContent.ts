@@ -1,6 +1,6 @@
 import type { BackendEnv } from './types';
 import { clean, isRateLimited, jsonResponse, readJsonBody } from './security';
-import { ensureAllTablesAndSeeds } from './schemaInit';
+import { ensureAllTablesAndSeeds, logSecurityEvent } from './schemaInit';
 
 function getTodayIstDate(): string {
   const istMs = Date.now() + 5.5 * 60 * 60 * 1000;
@@ -76,6 +76,7 @@ export async function handleSubmitReview(
   }
 
   if (isRateLimited(`review:${clientIp}`, 4, 10 * 60_000)) {
+    await logSecurityEvent(env.DB, 'rate_limit', 'medium', clientIp, '/api/reviews', 'Exceeded review rate limit');
     return jsonResponse(
       { ok: false, error: 'Too many review submissions. Please try again later.' },
       429
@@ -95,6 +96,7 @@ export async function handleSubmitReview(
   }
 
   if (clean(parsed.data.website, 100).length > 0) {
+    await logSecurityEvent(env.DB, 'honeypot_bot', 'low', clientIp, '/api/reviews', 'Bot filled review honeypot');
     return jsonResponse({ ok: true, message: 'Thank you for your review!' });
   }
 

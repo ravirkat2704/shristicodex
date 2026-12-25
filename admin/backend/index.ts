@@ -1,6 +1,7 @@
 import type { AdminEnv, LeadStatus } from './types';
-import { ensureAllTablesAndSeeds } from '../../backend/src/schemaInit';
+import { ensureAllTablesAndSeeds, logSecurityEvent } from '../../backend/src/schemaInit';
 import { handleCmsAdminRoute } from './cms';
+import { handleSiteHealthCheck } from './health';
 import {
   authenticateWithCredentials,
   buildSessionCookie,
@@ -117,6 +118,7 @@ export default {
     // POST /api/auth/login
     if (url.pathname === '/api/auth/login' && request.method === 'POST') {
       if (isRateLimited(`admin-login:${clientIp}`, 8, 15 * 60_000)) {
+        await logSecurityEvent(env.DB, 'admin_rate_limit', 'high', clientIp, '/api/auth/login', 'Admin login rate limit exceeded');
         return jsonRes(
           { ok: false, error: 'Too many login attempts. Please wait 15 minutes.' },
           429
@@ -138,6 +140,9 @@ export default {
         env
       );
       if (!authRes.ok) {
+        if (authRes.status === 401) {
+          await logSecurityEvent(env.DB, 'admin_login_failed', 'medium', clientIp, '/api/auth/login', `Failed login for ${clean(body.email, 80)}`);
+        }
         return jsonRes({ ok: false, error: authRes.error }, authRes.status);
       }
 
@@ -192,6 +197,10 @@ export default {
         return jsonRes({ ok: false, error: 'D1 database (DB binding) is not configured yet.' }, 503);
       }
       await ensureAllTablesAndSeeds(env.DB);
+
+      if (url.pathname === '/api/admin/site-health' && request.method === 'GET') {
+        return handleSiteHealthCheck(env, jsonRes);
+      }
 
       const cmsRes = await handleCmsAdminRoute(request, url, env, jsonRes, readJson);
       if (cmsRes) return cmsRes;
