@@ -264,7 +264,6 @@ body {
 
 .sc-admin-content {
   padding: 1.6rem 1.85rem 3rem;
-  max-width: 1360px;
   width: 100%;
   animation: scFadeSlide 0.26s ease;
 }
