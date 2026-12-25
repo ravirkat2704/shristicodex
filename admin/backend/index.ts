@@ -1,4 +1,4 @@
-import type { AdminEnv, LeadStatus } from './types';
+import type { AdminEnv, D1Database, LeadStatus } from './types';
 import {
   authenticateWithCredentials,
   buildSessionCookie,
@@ -75,8 +75,73 @@ async function readJson<T>(request: Request, maxBytes = 16_384): Promise<T | nul
   }
 }
 
+let schemaInitialized = false;
+
+async function ensureSchema(db: D1Database): Promise<void> {
+  if (schemaInitialized) return;
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS leads (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        reference_id TEXT NOT NULL UNIQUE,
+        form_type TEXT NOT NULL CHECK (form_type IN ('quote', 'contact')),
+        name TEXT NOT NULL,
+        email TEXT NOT NULL,
+        phone TEXT NOT NULL,
+        business_name TEXT DEFAULT '',
+        project_type TEXT DEFAULT '',
+        budget TEXT DEFAULT '',
+        timeline TEXT DEFAULT '',
+        reference_url TEXT DEFAULT '',
+        enquiry_type TEXT DEFAULT '',
+        subject TEXT DEFAULT '',
+        message TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'contacted', 'quoted', 'won', 'closed')),
+        notes TEXT DEFAULT '',
+        client_ip TEXT DEFAULT '',
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      )`
+    )
+    .run();
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS site_stats (
+        stat_key TEXT PRIMARY KEY,
+        stat_value INTEGER NOT NULL DEFAULT 0,
+        updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      )`
+    )
+    .run();
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS admin_users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        email TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        role TEXT NOT NULL DEFAULT 'owner',
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      )`
+    )
+    .run();
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS admin_sessions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        token_hash TEXT NOT NULL UNIQUE,
+        expires_at TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        FOREIGN KEY (user_id) REFERENCES admin_users(id) ON DELETE CASCADE
+      )`
+    )
+    .run();
+  schemaInitialized = true;
+}
+
 export default {
   async fetch(request: Request, env: AdminEnv): Promise<Response> {
+    try {
     const url = new URL(request.url);
     const clientIp =
       request.headers.get('cf-connecting-ip') ||
@@ -120,6 +185,10 @@ export default {
         );
       }
 
+      if (env.DB) {
+        await ensureSchema(env.DB);
+      }
+
       const body = await readJson<{ email?: string; password?: string }>(request, 4096);
       if (!body) {
         return jsonRes({ ok: false, error: 'Invalid request payload.' }, 400);
@@ -160,6 +229,9 @@ export default {
 
     // GET /api/auth/me
     if (url.pathname === '/api/auth/me' && request.method === 'GET') {
+      if (env.DB) {
+        await ensureSchema(env.DB);
+      }
       const user = await getAuthenticatedAdmin(request, env);
       if (!user) {
         return jsonRes({ ok: false, error: 'Unauthorized' }, 401);
@@ -319,5 +391,10 @@ export default {
       statusText: assetRes.statusText,
       headers,
     });
+    } catch (err) {
+      console.error('Admin worker error:', err);
+      const message = err instanceof Error ? err.message : 'Internal server error';
+      return jsonRes({ ok: false, error: `Server error: ${message}` }, 500);
+    }
   },
 };

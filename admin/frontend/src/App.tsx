@@ -168,9 +168,15 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim(), password }),
       });
-      const data = (await res.json()) as { ok: boolean; user?: AdminUser; error?: string };
+      const raw = await res.text();
+      let data: { ok?: boolean; user?: AdminUser; error?: string } = {};
+      try {
+        data = JSON.parse(raw) as { ok?: boolean; user?: AdminUser; error?: string };
+      } catch {
+        data = { error: `Server error (${res.status})` };
+      }
       if (!res.ok || !data.user) {
-        setAuthError(data.error || 'Login failed.');
+        setAuthError(data.error || `Login failed (${res.status}).`);
         return;
       }
       setUser(data.user);
