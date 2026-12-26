@@ -131,13 +131,35 @@ export function HealthMonitor({
         </div>
       </div>
 
-      {/* All User-Side Pages Table */}
+      {/* All User-Side Pages Table (Desktop) + Compact Cards (Mobile) */}
       <div className="sc-admin-card">
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.95rem' }}>
-          <Activity size={17} color="#38bdf8" />
+          <Activity size={17} color="#22d3ee" />
           <h2 style={{ margin: 0, fontSize: '1.02rem' }}>User-Side Pages &amp; Endpoints Health</h2>
         </div>
-        <div className="sc-admin-table-wrap">
+
+        <div className="sc-health-mobile-list">
+          {(healthData?.pages || []).map((page) => (
+            <div key={page.path} className="sc-health-mobile-row">
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontWeight: 600, fontSize: '0.88rem', color: '#f8fafc' }}>{page.label}</div>
+                <div style={{ fontFamily: 'monospace', fontSize: '0.75rem', color: '#94a3b8', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {page.path}
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexShrink: 0 }}>
+                <span style={{ fontSize: '0.76rem', color: page.latencyMs > 800 ? '#fbbf24' : '#34d399', fontVariantNumeric: 'tabular-nums' }}>
+                  {page.latencyMs}ms
+                </span>
+                <span className={`sc-admin-pill ${page.up ? 'sc-pill-ok' : 'sc-pill-danger'}`}>
+                  {page.up ? 'UP' : 'DOWN'} {page.status || 'ERR'}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="sc-admin-table-wrap sc-health-desktop-table">
           <table className="sc-admin-table">
             <thead>
               <tr>
@@ -163,7 +185,7 @@ export function HealthMonitor({
                   <td
                     style={{
                       fontVariantNumeric: 'tabular-nums',
-                      color: page.latencyMs > 800 ? '#facc15' : '#4ade80',
+                      color: page.latencyMs > 800 ? '#fbbf24' : '#34d399',
                     }}
                   >
                     {page.latencyMs} ms

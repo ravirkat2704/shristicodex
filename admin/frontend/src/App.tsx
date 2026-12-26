@@ -441,13 +441,13 @@ export default function App() {
       <div className="sc-admin-login-wrap">
         <div className="sc-admin-login-card">
           <div className="sc-admin-brand" style={{ marginBottom: '1.6rem' }}>
-            <div className="sc-admin-brand-badge">SC</div>
+            <img src="/shristicodex-logo.webp" alt="ShristiCodex" className="sc-logo-img" />
             <div>
-              <div style={{ fontWeight: 700, fontSize: '1.12rem', color: '#f8fafc' }}>
-                ShristiCodex Console
+              <div className="sc-brand-wordmark">
+                Shristi<span>Codex</span>
               </div>
-              <div style={{ fontSize: '0.82rem', color: '#94a3b8' }}>
-                Isolated Operations &amp; CRM Portal
+              <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
+                Operations &amp; CRM Console
               </div>
             </div>
           </div>
@@ -541,12 +541,12 @@ export default function App() {
       <aside className="sc-admin-sidebar">
         <div>
           <div className="sc-admin-brand">
-            <div className="sc-admin-brand-badge">SC</div>
+            <img src="/shristicodex-logo.webp" alt="ShristiCodex" className="sc-logo-img" />
             <div>
-              <div style={{ fontWeight: 700, color: '#f8fafc', fontSize: '1rem' }}>
-                ShristiCodex
+              <div className="sc-brand-wordmark">
+                Shristi<span>Codex</span>
               </div>
-              <div style={{ fontSize: '0.74rem', color: '#64748b' }}>{user.email}</div>
+              <div style={{ fontSize: '0.73rem', color: '#64748b' }}>{user.email}</div>
             </div>
           </div>
 
@@ -645,28 +645,36 @@ export default function App() {
 
       <div className="sc-admin-main">
         <header className="sc-admin-topbar">
-          <div>
-            <h1 style={{ margin: 0, fontSize: '1.18rem', color: '#f8fafc', fontWeight: 700 }}>
-              {activeTab === 'overview'
-                ? 'Executive Overview'
-                : activeTab === 'leads'
-                ? 'Leads CRM'
-                : activeTab === 'packages'
-                ? 'Packages & Pricing'
-                : activeTab === 'sites'
-                ? 'Live Websites Showcase'
-                : activeTab === 'festivals'
-                ? '2027 Indian Festival Themes'
-                : activeTab === 'reviews'
-                ? 'Client Reviews Moderation'
-                : 'Live Site Health & Security'}
-            </h1>
-            <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '0.15rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-              <Clock size={12} /> {istClock} IST · ShristiCodex Operations
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+            <img
+              src="/shristicodex-logo.webp"
+              alt="ShristiCodex"
+              className="sc-logo-img sc-mobile-only-btn"
+              style={{ width: 34, height: 34 }}
+            />
+            <div>
+              <h1 style={{ margin: 0, fontSize: '1.08rem', color: '#f8fafc', fontWeight: 700 }}>
+                {activeTab === 'overview'
+                  ? 'Executive Overview'
+                  : activeTab === 'leads'
+                  ? 'Leads CRM'
+                  : activeTab === 'packages'
+                  ? 'Packages & Pricing'
+                  : activeTab === 'sites'
+                  ? 'Live Websites'
+                  : activeTab === 'festivals'
+                  ? '2027 Festivals'
+                  : activeTab === 'reviews'
+                  ? 'Client Reviews'
+                  : 'Health & Security'}
+              </h1>
+              <div style={{ fontSize: '0.74rem', color: '#64748b', marginTop: '0.1rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                <Clock size={12} /> {istClock} IST
+              </div>
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
             {siteHealth && (
               <button
                 type="button"
@@ -675,8 +683,7 @@ export default function App() {
                 onClick={() => setActiveTab('system')}
               >
                 <span className="sc-dot-pulse" />
-                {siteHealth.summary.upCount}/{siteHealth.summary.totalCount} Pages UP ·{' '}
-                {siteHealth.security.threatLevel}
+                {siteHealth.summary.upCount}/{siteHealth.summary.totalCount} UP
               </button>
             )}
             {savedNotice && (
@@ -685,11 +692,11 @@ export default function App() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '0.35rem',
-                  fontSize: '0.82rem',
-                  color: '#4ade80',
+                  fontSize: '0.8rem',
+                  color: '#34d399',
                 }}
               >
-                <CheckCircle2 size={15} /> {savedNotice}
+                <CheckCircle2 size={14} /> {savedNotice}
               </span>
             )}
             <button
@@ -698,19 +705,53 @@ export default function App() {
               onClick={handleExportCsv}
               disabled={leads.length === 0}
             >
-              <Download size={15} /> Export CSV
+              <Download size={14} /> CSV
             </button>
             <button
               type="button"
               className="sc-admin-btn-ghost"
               onClick={() => loadDashboard()}
               disabled={loading}
+              aria-label="Refresh"
             >
-              <RefreshCw size={15} className={loading ? 'sc-spin' : ''} />
-              {loading ? 'Syncing...' : 'Refresh'}
+              <RefreshCw size={14} className={loading ? 'sc-spin' : ''} />
+            </button>
+            <button
+              type="button"
+              className="sc-admin-btn-ghost sc-mobile-only-btn"
+              onClick={handleLogout}
+              aria-label="Sign Out"
+            >
+              <LogOut size={14} />
             </button>
           </div>
         </header>
+
+        <nav className="sc-mobile-tabs-bar" aria-label="Mobile navigation">
+          {(
+            [
+              { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+              { id: 'leads', label: `Leads (${stats?.byStatus.new ?? 0})`, icon: Users },
+              { id: 'packages', label: 'Packages', icon: Package },
+              { id: 'sites', label: 'Websites', icon: Globe },
+              { id: 'festivals', label: 'Festivals', icon: Calendar },
+              { id: 'reviews', label: `Reviews (${pendingReviewsCount})`, icon: Star },
+              { id: 'system', label: 'Health', icon: Activity },
+            ] as const
+          ).map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`sc-mobile-tab-chip ${activeTab === item.id ? 'active' : ''}`}
+                onClick={() => setActiveTab(item.id)}
+              >
+                <Icon size={14} /> {item.label}
+              </button>
+            );
+          })}
+        </nav>
 
         <main key={activeTab} className="sc-admin-content">
           {authError && (
