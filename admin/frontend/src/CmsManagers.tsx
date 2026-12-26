@@ -221,7 +221,7 @@ export function PackagesManager({
       ].map((group) => (
         <div key={group.heading} style={{ display: 'grid', gap: '0.85rem' }}>
           <div className="sc-kpi-label" style={{ paddingLeft: '0.2rem' }}>{group.heading}</div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '0.95rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '0.95rem' }}>
             {group.items.map((pkg) => {
               const feats = parseList(pkg.features_json);
               return (
@@ -387,12 +387,12 @@ export function SitesManager({
         </form>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: '0.95rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '0.95rem' }}>
         {sites.map((site) => {
           const tags = parseList(site.highlights_json);
           return (
             <div key={site.id} className="sc-admin-card sc-admin-card-hover" style={{ opacity: site.is_active ? 1 : 0.58 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.75rem', marginBottom: '0.6rem' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '0.75rem', marginBottom: '0.6rem' }}>
                 <div>
                   <strong style={{ fontSize: '1.05rem', color: '#f8fafc' }}>{site.title}</strong>
                   <div style={{ marginTop: '0.25rem' }}>

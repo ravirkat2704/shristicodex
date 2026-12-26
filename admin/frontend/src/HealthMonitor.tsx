@@ -76,7 +76,7 @@ export function HealthMonitor({
               </span>
             )}
           </div>
-          <div style={{ fontSize: '0.82rem', color: '#94a3b8', marginTop: '0.4rem' }}>
+          <div style={{ fontSize: '0.82rem', color: '#94a3b8', marginTop: '0.4rem', wordBreak: 'break-all' }}>
             Target: <code>{healthData?.baseUrl || 'https://shristicodex.shristicodexpvt.workers.dev'}</code>
             {healthData?.checkedAt
               ? ` · Probed ${new Date(healthData.checkedAt).toLocaleTimeString('en-IN', {

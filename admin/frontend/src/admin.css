@@ -293,7 +293,12 @@ body {
   padding: 1.4rem 1.75rem 2.75rem;
   width: 100%;
   min-width: 0;
+  overflow-x: hidden;
   animation: scFadeIn 0.2s ease;
+}
+
+code {
+  word-break: break-all;
 }
 
 @keyframes scFadeIn {
