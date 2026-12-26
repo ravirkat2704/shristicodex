@@ -157,6 +157,7 @@ export async function handleCmsAdminRoute(
         liveUrl?: string;
         tagline?: string;
         highlights?: string[];
+        features?: string[];
         sortOrder?: number;
       }>(request);
       if (!body) return jsonRes({ ok: false, error: 'Invalid JSON.' }, 400);
@@ -176,10 +177,13 @@ export async function handleCmsAdminRoute(
       const highlights = Array.isArray(body.highlights)
         ? body.highlights.map((h) => clean(h, 60)).filter(Boolean)
         : [];
+      const features = Array.isArray(body.features)
+        ? body.features.map((f) => clean(f, 200)).filter(Boolean)
+        : [];
 
       await env.DB.prepare(
-        `INSERT INTO showcase_sites (slug, title, category, live_url, tagline, highlights_json, sort_order, is_active)
-         VALUES (?, ?, ?, ?, ?, ?, ?, 1)`
+        `INSERT INTO showcase_sites (slug, title, category, live_url, tagline, highlights_json, features_json, sort_order, is_active)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)`
       )
         .bind(
           slug,
@@ -188,6 +192,7 @@ export async function handleCmsAdminRoute(
           liveUrl,
           tagline || `${title} — ${category}`,
           JSON.stringify(highlights),
+          JSON.stringify(features),
           Number(body.sortOrder ?? 10)
         )
         .run();
@@ -219,6 +224,14 @@ export async function handleCmsAdminRoute(
       if (typeof body.tagline === 'string') {
         updates.push('tagline = ?');
         bindings.push(clean(body.tagline, 300));
+      }
+      if (Array.isArray(body.highlights)) {
+        updates.push('highlights_json = ?');
+        bindings.push(JSON.stringify(body.highlights.map((h) => clean(h, 60)).filter(Boolean)));
+      }
+      if (Array.isArray(body.features)) {
+        updates.push('features_json = ?');
+        bindings.push(JSON.stringify(body.features.map((f) => clean(f, 200)).filter(Boolean)));
       }
       if (typeof body.isActive === 'boolean') {
         updates.push('is_active = ?');

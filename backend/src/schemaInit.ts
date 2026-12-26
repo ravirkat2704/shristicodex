@@ -144,6 +144,12 @@ const DEFAULT_SITES = [
     'https://aurelle-cafe.vercel.app/',
     'Warm editorial cafe storefront with interactive menu, signature specials, and table/order flow.',
     JSON.stringify(['Interactive Menu', 'Mobile-First UI', 'Brand Storytelling']),
+    JSON.stringify([
+      'Digital menu with category filters & chef specials',
+      'Mobile-first table & takeaway enquiry flow',
+      'Warm editorial layout built for local cafe discovery',
+      'Direct WhatsApp ordering & reservation link',
+    ]),
     1,
   ],
   [
@@ -153,6 +159,12 @@ const DEFAULT_SITES = [
     'https://vayrafashion.vercel.app/',
     'Modern apparel storefront with curated collections, product showcase, and clean shopping UX.',
     JSON.stringify(['Lookbook Hero', 'Collection Grid', 'Conversion UX']),
+    JSON.stringify([
+      'Curated lookbook & seasonal collection showcase',
+      'Quick-browse product grid built for mobile shoppers',
+      'Conversion-focused WhatsApp & order enquiry flow',
+      'Lightweight pages optimized for smooth 4G browsing',
+    ]),
     2,
   ],
   [
@@ -162,6 +174,12 @@ const DEFAULT_SITES = [
     'https://sip-crumb-theta.vercel.app/',
     'Inviting bakery & coffee shop web experience crafted for local discovery and quick customer action.',
     JSON.stringify(['Menu Showcase', 'Responsive Layout', 'Fast Load']),
+    JSON.stringify([
+      'Artisan bakery & beverage menu highlight cards',
+      'Clear store hours, location & custom order callouts',
+      'Fast-loading layout for neighborhood Google searches',
+      'Instant WhatsApp pre-order for cakes & hampers',
+    ]),
     3,
   ],
   [
@@ -171,6 +189,12 @@ const DEFAULT_SITES = [
     'https://estate-india.vercel.app/',
     'High-trust real estate showcase with property search, featured listings, and instant enquiry flow.',
     JSON.stringify(['Property Listings', 'Filter Search', 'Lead Capture']),
+    JSON.stringify([
+      'Property search by location, budget & configuration',
+      'High-trust featured project & amenity breakdowns',
+      'Instant site-visit & callback lead capture forms',
+      'Structured for builders & brokers to convert buyers',
+    ]),
     4,
   ],
 ] as const;
@@ -272,12 +296,22 @@ export async function ensureAllTablesAndSeeds(db: D1LikeDatabase): Promise<void>
         live_url TEXT NOT NULL,
         tagline TEXT NOT NULL,
         highlights_json TEXT NOT NULL DEFAULT '[]',
+        features_json TEXT NOT NULL DEFAULT '[]',
         sort_order INTEGER NOT NULL DEFAULT 0,
         is_active INTEGER NOT NULL DEFAULT 1,
         created_at TEXT NOT NULL DEFAULT (datetime('now'))
       )`
     )
     .run();
+
+  // Safe migration for existing D1 databases created before features_json existed
+  try {
+    await db
+      .prepare(`ALTER TABLE showcase_sites ADD COLUMN features_json TEXT NOT NULL DEFAULT '[]'`)
+      .run();
+  } catch {
+    // Column already exists
+  }
 
   await db
     .prepare(
@@ -370,10 +404,20 @@ export async function ensureAllTablesAndSeeds(db: D1LikeDatabase): Promise<void>
       await db
         .prepare(
           `INSERT OR IGNORE INTO showcase_sites
-           (slug, title, category, live_url, tagline, highlights_json, sort_order)
-           VALUES (?, ?, ?, ?, ?, ?, ?)`
+           (slug, title, category, live_url, tagline, highlights_json, features_json, sort_order)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
         )
         .bind(...s)
+        .run();
+    }
+  } else {
+    // Backfill distinct default features for existing seeded sites if their features_json is empty
+    for (const s of DEFAULT_SITES) {
+      await db
+        .prepare(
+          `UPDATE showcase_sites SET features_json = ? WHERE slug = ? AND (features_json IS NULL OR features_json = '[]' OR features_json = '')`
+        )
+        .bind(s[6], s[0])
         .run();
     }
   }

@@ -22,6 +22,7 @@ export interface PublicSite {
   live_url: string;
   tagline: string;
   highlights_json: string;
+  features_json?: string;
 }
 
 export interface ActiveFestival {

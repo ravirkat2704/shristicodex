@@ -29,7 +29,7 @@ export async function handlePublicConfig(env: BackendEnv): Promise<Response> {
        FROM packages WHERE is_active = 1 ORDER BY sort_order ASC, id ASC`
     ).all(),
     env.DB.prepare(
-      `SELECT id, slug, title, category, live_url, tagline, highlights_json, sort_order
+      `SELECT id, slug, title, category, live_url, tagline, highlights_json, features_json, sort_order
        FROM showcase_sites WHERE is_active = 1 ORDER BY sort_order ASC, id ASC`
     ).all(),
     env.DB.prepare(

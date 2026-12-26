@@ -78,6 +78,7 @@ CREATE TABLE IF NOT EXISTS showcase_sites (
   live_url TEXT NOT NULL,
   tagline TEXT NOT NULL,
   highlights_json TEXT NOT NULL DEFAULT '[]',
+  features_json TEXT NOT NULL DEFAULT '[]',
   sort_order INTEGER NOT NULL DEFAULT 0,
   is_active INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))

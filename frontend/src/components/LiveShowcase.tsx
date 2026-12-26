@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ExternalLink, Monitor, Smartphone, Sparkles, ArrowUpRight } from 'lucide-react';
+import { Check, ExternalLink, Monitor, Smartphone, Sparkles, ArrowUpRight } from 'lucide-react';
 import { WhatsAppIcon } from './BrandIcons';
 import { LIVE_SHOWCASE_SITES, type LiveShowcaseSite } from '../data/portfolio';
 import { usePublicData } from '../context/PublicDataContext';
@@ -20,10 +20,12 @@ function parseJsonList(raw: string): string[] {
 
 export function LiveShowcase() {
   const { sites: dbSites } = usePublicData();
-  const showcaseSites: LiveShowcaseSite[] =
+  const showcaseSites: (LiveShowcaseSite & { features?: string[] })[] =
     dbSites.length > 0
       ? dbSites.map((s, idx) => {
           const fallback = LIVE_SHOWCASE_SITES.find((f) => f.id === s.slug);
+          const highlights = parseJsonList(s.highlights_json);
+          const features = parseJsonList(s.features_json || '[]');
           return {
             id: s.slug,
             title: s.title,
@@ -31,7 +33,8 @@ export function LiveShowcase() {
             url: s.live_url,
             mobilePreviewImage: fallback?.mobilePreviewImage || '/images/work/aurelle-cafe-mobile.jpg',
             tagline: s.tagline,
-            highlights: parseJsonList(s.highlights_json),
+            highlights,
+            features: features.length > 0 ? features : highlights,
             accent: fallback?.accent || (['cyan', 'violet', 'blue'] as const)[idx % 3],
             whatsappText:
               fallback?.whatsappText ||
@@ -230,6 +233,47 @@ export function LiveShowcase() {
                 </strong>
               </div>
               <p style={{ color: '#94a3b8', fontSize: '0.9rem', marginTop: 6 }}>{activeSite.tagline}</p>
+              {((activeSite as { features?: string[] }).features || activeSite.highlights).length > 0 && (
+                <div style={{ marginTop: 12 }}>
+                  <div
+                    style={{
+                      fontSize: '0.74rem',
+                      fontWeight: 700,
+                      letterSpacing: '0.06em',
+                      textTransform: 'uppercase',
+                      color: '#38bdf8',
+                      marginBottom: 8,
+                    }}
+                  >
+                    {activeSite.title} — Key Features &amp; Advantages
+                  </div>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
+                      gap: '6px 14px',
+                    }}
+                  >
+                    {((activeSite as { features?: string[] }).features || activeSite.highlights).map(
+                      (feat) => (
+                        <div
+                          key={feat}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'flex-start',
+                            gap: 6,
+                            fontSize: '0.82rem',
+                            color: '#cbd5e1',
+                          }}
+                        >
+                          <Check size={14} style={{ color: '#22d3ee', flexShrink: 0, marginTop: 3 }} />
+                          <span>{feat}</span>
+                        </div>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="live-showcase-actions">

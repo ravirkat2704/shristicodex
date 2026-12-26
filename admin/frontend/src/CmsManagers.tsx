@@ -6,6 +6,7 @@ import {
   Eye,
   Globe,
   Package,
+  Pencil,
   Plus,
   Sparkles,
   Star,
@@ -35,6 +36,7 @@ export interface SiteRow {
   live_url: string;
   tagline: string;
   highlights_json: string;
+  features_json?: string;
   sort_order: number;
   is_active: number;
 }
@@ -297,7 +299,17 @@ export function SitesManager({
   const [liveUrl, setLiveUrl] = useState('');
   const [tagline, setTagline] = useState('');
   const [highlightsText, setHighlightsText] = useState('');
+  const [featuresText, setFeaturesText] = useState('');
   const [saving, setSaving] = useState(false);
+
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editCategory, setEditCategory] = useState('');
+  const [editUrl, setEditUrl] = useState('');
+  const [editTagline, setEditTagline] = useState('');
+  const [editHighlights, setEditHighlights] = useState('');
+  const [editFeatures, setEditFeatures] = useState('');
+  const [updating, setUpdating] = useState(false);
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -316,6 +328,10 @@ export function SitesManager({
             .split(',')
             .map((s) => s.trim())
             .filter(Boolean),
+          features: featuresText
+            .split('\n')
+            .map((s) => s.trim())
+            .filter(Boolean),
         }),
       });
       if (res.ok) {
@@ -324,12 +340,56 @@ export function SitesManager({
         setLiveUrl('');
         setTagline('');
         setHighlightsText('');
+        setFeaturesText('');
         setShowForm(false);
         notify('Website added to Work showcase');
         onRefresh();
       }
     } finally {
       setSaving(false);
+    }
+  };
+
+  const startEdit = (site: SiteRow) => {
+    setEditingId(site.id);
+    setEditTitle(site.title);
+    setEditCategory(site.category);
+    setEditUrl(site.live_url);
+    setEditTagline(site.tagline);
+    setEditHighlights(parseList(site.highlights_json).join(', '));
+    setEditFeatures(parseList(site.features_json || '[]').join('\n'));
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent, id: number) => {
+    e.preventDefault();
+    setUpdating(true);
+    try {
+      const res = await fetch(`/api/admin/sites/${id}`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: editTitle,
+          category: editCategory,
+          liveUrl: editUrl,
+          tagline: editTagline,
+          highlights: editHighlights
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean),
+          features: editFeatures
+            .split('\n')
+            .map((s) => s.trim())
+            .filter(Boolean),
+        }),
+      });
+      if (res.ok) {
+        setEditingId(null);
+        notify('Website updated');
+        onRefresh();
+      }
+    } finally {
+      setUpdating(false);
     }
   };
 
@@ -359,7 +419,7 @@ export function SitesManager({
             Live Websites Showcase ({sites.length})
           </strong>
           <div style={{ fontSize: '0.82rem', color: '#94a3b8', marginTop: '0.25rem' }}>
-            Every visible website here renders live inside the Work &amp; Home showcase iframes.
+            Each website displays its own tailored features &amp; advantages on the user side.
           </div>
         </div>
         <button type="button" className="sc-admin-btn-primary" onClick={() => setShowForm((v) => !v)}>
@@ -378,7 +438,14 @@ export function SitesManager({
             <input className="sc-admin-input" type="url" placeholder="https://example.vercel.app/" value={liveUrl} onChange={(e) => setLiveUrl(e.target.value)} required />
           </div>
           <input className="sc-admin-input" placeholder="Tagline / Short Description" value={tagline} onChange={(e) => setTagline(e.target.value)} required />
-          <input className="sc-admin-input" placeholder="Highlights (comma separated, e.g. Fast Load, Booking Flow)" value={highlightsText} onChange={(e) => setHighlightsText(e.target.value)} />
+          <input className="sc-admin-input" placeholder="Short Tags (comma separated, e.g. Fast Load, Booking Flow)" value={highlightsText} onChange={(e) => setHighlightsText(e.target.value)} />
+          <textarea
+            className="sc-admin-input"
+            rows={3}
+            placeholder="Website-Specific Features & Advantages (one per line)"
+            value={featuresText}
+            onChange={(e) => setFeaturesText(e.target.value)}
+          />
           <div>
             <button type="submit" className="sc-admin-btn-primary" disabled={saving}>
               <Plus size={16} /> {saving ? 'Adding...' : 'Save Website'}
@@ -390,37 +457,80 @@ export function SitesManager({
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '0.95rem' }}>
         {sites.map((site) => {
           const tags = parseList(site.highlights_json);
+          const features = parseList(site.features_json || '[]');
+          const isEditing = editingId === site.id;
+
           return (
             <div key={site.id} className="sc-admin-card sc-admin-card-hover" style={{ opacity: site.is_active ? 1 : 0.58 }}>
-              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '0.75rem', marginBottom: '0.6rem' }}>
-                <div>
-                  <strong style={{ fontSize: '1.05rem', color: '#f8fafc' }}>{site.title}</strong>
-                  <div style={{ marginTop: '0.25rem' }}>
-                    <span className="sc-admin-pill sc-status-contacted">{site.category}</span>
+              {isEditing ? (
+                <form onSubmit={(e) => handleSaveEdit(e, site.id)} style={{ display: 'grid', gap: '0.65rem' }}>
+                  <div style={{ fontWeight: 700, fontSize: '0.95rem', color: '#22d3ee' }}>
+                    Editing: {site.title}
                   </div>
-                </div>
-                <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'flex-start' }}>
-                  <a href={site.live_url} target="_blank" rel="noreferrer" className="sc-admin-btn-ghost" title="Open live site">
-                    <ExternalLink size={14} />
-                  </a>
-                  <button type="button" className="sc-admin-btn-ghost" onClick={() => toggleActive(site)}>
-                    <Eye size={14} /> {site.is_active ? 'Live' : 'Hidden'}
-                  </button>
-                  <button type="button" className="sc-admin-btn-ghost" style={{ color: '#f87171' }} onClick={() => remove(site.id)}>
-                    <Trash2 size={14} />
-                  </button>
-                </div>
-              </div>
-              <div style={{ fontSize: '0.8rem', color: '#38bdf8', fontFamily: 'monospace', marginBottom: '0.45rem', wordBreak: 'break-all' }}>
-                {site.live_url}
-              </div>
-              <p style={{ margin: '0 0 0.7rem', fontSize: '0.86rem', color: '#cbd5e1', lineHeight: 1.5 }}>{site.tagline}</p>
-              {tags.length > 0 && (
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
-                  {tags.map((t) => (
-                    <span key={t} className="sc-admin-pill sc-status-closed">{t}</span>
-                  ))}
-                </div>
+                  <input className="sc-admin-input" value={editTitle} onChange={(e) => setEditTitle(e.target.value)} placeholder="Website Name" required />
+                  <input className="sc-admin-input" value={editCategory} onChange={(e) => setEditCategory(e.target.value)} placeholder="Category" required />
+                  <input className="sc-admin-input" type="url" value={editUrl} onChange={(e) => setEditUrl(e.target.value)} placeholder="https://..." required />
+                  <input className="sc-admin-input" value={editTagline} onChange={(e) => setEditTagline(e.target.value)} placeholder="Tagline" required />
+                  <input className="sc-admin-input" value={editHighlights} onChange={(e) => setEditHighlights(e.target.value)} placeholder="Tags (comma separated)" />
+                  <textarea
+                    className="sc-admin-input"
+                    rows={4}
+                    value={editFeatures}
+                    onChange={(e) => setEditFeatures(e.target.value)}
+                    placeholder="Website-Specific Features & Advantages (one per line)"
+                  />
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <button type="submit" className="sc-admin-btn-primary" disabled={updating}>
+                      <Check size={15} /> {updating ? 'Saving...' : 'Save Changes'}
+                    </button>
+                    <button type="button" className="sc-admin-btn-ghost" onClick={() => setEditingId(null)}>
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '0.75rem', marginBottom: '0.6rem' }}>
+                    <div>
+                      <strong style={{ fontSize: '1.05rem', color: '#f8fafc' }}>{site.title}</strong>
+                      <div style={{ marginTop: '0.25rem' }}>
+                        <span className="sc-admin-pill sc-status-contacted">{site.category}</span>
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                      <button type="button" className="sc-admin-btn-ghost" onClick={() => startEdit(site)} title="Edit website">
+                        <Pencil size={14} /> Edit
+                      </button>
+                      <a href={site.live_url} target="_blank" rel="noreferrer" className="sc-admin-btn-ghost" title="Open live site">
+                        <ExternalLink size={14} />
+                      </a>
+                      <button type="button" className="sc-admin-btn-ghost" onClick={() => toggleActive(site)}>
+                        <Eye size={14} /> {site.is_active ? 'Live' : 'Hidden'}
+                      </button>
+                      <button type="button" className="sc-admin-btn-ghost" style={{ color: '#f87171' }} onClick={() => remove(site.id)}>
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+                  <div style={{ fontSize: '0.8rem', color: '#38bdf8', fontFamily: 'monospace', marginBottom: '0.45rem', wordBreak: 'break-all' }}>
+                    {site.live_url}
+                  </div>
+                  <p style={{ margin: '0 0 0.7rem', fontSize: '0.86rem', color: '#cbd5e1', lineHeight: 1.5 }}>{site.tagline}</p>
+                  {features.length > 0 && (
+                    <ul style={{ margin: '0 0 0.7rem', paddingLeft: '1.1rem', fontSize: '0.8rem', color: '#94a3b8', display: 'grid', gap: '0.25rem' }}>
+                      {features.map((f) => (
+                        <li key={f}>{f}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {tags.length > 0 && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+                      {tags.map((t) => (
+                        <span key={t} className="sc-admin-pill sc-status-closed">{t}</span>
+                      ))}
+                    </div>
+                  )}
+                </>
               )}
             </div>
           );
