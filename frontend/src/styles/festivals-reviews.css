@@ -451,7 +451,7 @@
 .blueprint-tab {
   position: relative;
   border: 1px solid var(--line-light);
-  background: transparent;
+  background: var(--bg-paper);
   color: var(--text-muted);
   padding: 7px 13px;
   border-radius: 999px;
@@ -460,9 +460,14 @@
   cursor: pointer;
 }
 
+.blueprint-tab:hover {
+  color: var(--text-primary);
+}
+
 .blueprint-tab.is-active {
   color: #ffffff;
   border-color: transparent;
+  background: transparent;
 }
 
 .blueprint-tab-bg {

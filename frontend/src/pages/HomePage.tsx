@@ -7,7 +7,6 @@ import {
   Check,
   Code2,
   Globe,
-  Quote,
   ShoppingBag,
   Sparkles,
 } from 'lucide-react';
@@ -18,13 +17,38 @@ import { LiveShowcase } from '../components/LiveShowcase';
 import { LeadershipSection } from '../components/LeadershipSection';
 import { CtaBanner } from '../components/CtaBanner';
 import { CASE_STUDIES } from '../data/portfolio';
-import { TESTIMONIALS } from '../data/site';
 import { useApp } from '../context/AppContext';
+import { usePublicData } from '../context/PublicDataContext';
 import { usePageSeo } from '../utils/seo';
 import { buildWhatsAppUrl, DEFAULT_WHATSAPP_MESSAGE } from '../utils/whatsapp';
 
+function parseCareFeatures(raw: string): string[] {
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
 export function HomePage() {
   const { t } = useApp();
+  const { loadedFromDb, packages } = usePublicData();
+
+  const dbCarePlans = packages
+    .filter((p) => p.kind === 'care')
+    .map((p) => ({
+      id: p.slug,
+      title: p.title,
+      annualPrice: p.price_label,
+      monthlyEquivalent: p.subtitle,
+      badge: p.badge || undefined,
+      description: p.description,
+      features: parseCareFeatures(p.features_json),
+      planParam: p.plan_param || p.title,
+    }));
+
+  const homeCarePlans = loadedFromDb ? dbCarePlans : t.carePlans;
 
   usePageSeo({
     title: 'ShristiCodex — Digital Solutions | Business Websites, Web Apps & E-Commerce',
@@ -327,91 +351,60 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 04 / How We Work (Clean 4-Column Grid) */}
-      <section className="section">
-        <div className="container">
-          <div className="section-header-split">
-            <div className="section-header" style={{ marginBottom: 0 }}>
-              <Reveal>
-                <span className="eyebrow eyebrow-light">{t.sections.processEyebrow}</span>
-                <h2 className="display-lg" style={{ marginTop: 14 }}>
-                  {t.sections.processTitle}
-                </h2>
-                <p className="section-desc">{t.sections.processDesc}</p>
-              </Reveal>
+      {/* 04 / Pricing Preview (auto-hidden when all plans are hidden in Admin) */}
+      {homeCarePlans.length > 0 && (
+        <section className="section section-paper">
+          <div className="container">
+            <div className="section-header-split">
+              <div className="section-header" style={{ marginBottom: 0 }}>
+                <Reveal>
+                  <span className="eyebrow eyebrow-light">{t.sections.pricingEyebrow}</span>
+                  <h2 className="display-lg" style={{ marginTop: 14 }}>
+                    {t.sections.pricingTitle}
+                  </h2>
+                  <p className="section-desc">{t.sections.pricingDesc}</p>
+                </Reveal>
+              </div>
+              <Link to="/pricing" className="btn btn-ghost-light">
+                {t.sections.viewAllPricing} <ArrowRight size={16} />
+              </Link>
             </div>
-            <Link to="/process" className="btn btn-ghost-light">
-              {t.sections.exploreProcess} <ArrowRight size={16} />
-            </Link>
-          </div>
 
-          <div className="grid-4">
-            {t.processSteps.map((item, idx) => (
-              <Reveal key={item.step} delay={idx * 0.06}>
-                <div className="card-light process-step-card">
-                  <div className="step-number">{item.step}</div>
-                  <div className="step-subtitle">{item.subtitle}</div>
-                  <h3 style={{ fontSize: '1.25rem', marginBottom: 10 }}>{item.title}</h3>
-                  <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>{item.description}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 05 / Pricing Preview */}
-      <section className="section section-paper">
-        <div className="container">
-          <div className="section-header-split">
-            <div className="section-header" style={{ marginBottom: 0 }}>
-              <Reveal>
-                <span className="eyebrow eyebrow-light">{t.sections.pricingEyebrow}</span>
-                <h2 className="display-lg" style={{ marginTop: 14 }}>
-                  {t.sections.pricingTitle}
-                </h2>
-                <p className="section-desc">{t.sections.pricingDesc}</p>
-              </Reveal>
+            <div className="grid-3">
+              {homeCarePlans.map((plan, idx) => (
+                <Reveal key={plan.id} delay={idx * 0.06}>
+                  <div className={`card-light pricing-card ${plan.badge ? 'is-featured' : ''}`}>
+                    {plan.badge && <span className="pricing-badge">{plan.badge}</span>}
+                    <h3 style={{ fontSize: '1.3rem' }}>{plan.title}</h3>
+                    <div className="pricing-price">{plan.annualPrice}</div>
+                    <div className="pricing-sub">
+                      {plan.monthlyEquivalent} · {t.sections.billedAnnually}
+                    </div>
+                    <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', marginBottom: 18 }}>
+                      {plan.description}
+                    </p>
+                    <ul className="check-list">
+                      {plan.features.map((feat) => (
+                        <li key={feat}>
+                          <Check size={16} />
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="pricing-actions">
+                      <Link to={`/quote?plan=${encodeURIComponent(plan.planParam)}`} className="btn btn-primary">
+                        {t.sections.choosePlan} {plan.title}
+                      </Link>
+                    </div>
+                  </div>
+                </Reveal>
+              ))}
             </div>
-            <Link to="/pricing" className="btn btn-ghost-light">
-              {t.sections.viewAllPricing} <ArrowRight size={16} />
-            </Link>
           </div>
+        </section>
+      )}
 
-          <div className="grid-3">
-            {t.carePlans.map((plan, idx) => (
-              <Reveal key={plan.id} delay={idx * 0.06}>
-                <div className={`card-light pricing-card ${plan.badge ? 'is-featured' : ''}`}>
-                  {plan.badge && <span className="pricing-badge">{plan.badge}</span>}
-                  <h3 style={{ fontSize: '1.3rem' }}>{plan.title}</h3>
-                  <div className="pricing-price">{plan.annualPrice}</div>
-                  <div className="pricing-sub">
-                    {plan.monthlyEquivalent} · {t.sections.billedAnnually}
-                  </div>
-                  <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', marginBottom: 18 }}>
-                    {plan.description}
-                  </p>
-                  <ul className="check-list">
-                    {plan.features.map((feat) => (
-                      <li key={feat}>
-                        <Check size={16} />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="pricing-actions">
-                    <Link to={`/quote?plan=${encodeURIComponent(plan.planParam)}`} className="btn btn-primary">
-                      {t.sections.choosePlan} {plan.title}
-                    </Link>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 06 / Leadership & Testimonials */}
+      {/* 05 / Leadership */}
       <section className="section">
         <div className="container">
           <div className="section-header-split">
@@ -430,24 +423,6 @@ export function HomePage() {
           </div>
 
           <LeadershipSection />
-
-          <div className="grid-3 mobile-carousel" style={{ marginTop: 32 }}>
-            {TESTIMONIALS.map((item, idx) => (
-              <Reveal key={item.author} delay={idx * 0.06}>
-                <div className="card-light testimonial-card">
-                  <Quote size={24} style={{ color: 'var(--accent-signal)', marginBottom: 14 }} />
-                  <p className="testimonial-quote">“{item.quote}”</p>
-                  <div className="testimonial-author">
-                    <div>
-                      <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>{item.author}</div>
-                      <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{item.role}</div>
-                    </div>
-                    <span className="category-badge">{item.tag}</span>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
         </div>
       </section>
 

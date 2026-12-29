@@ -135,7 +135,7 @@ export function Footer() {
             <h3 className="footer-heading">{t.footer.company}</h3>
             <ul className="footer-list">
               <li>
-                <Link to="/process">{t.nav.process}</Link>
+                <Link to="/work#process">{t.nav.process}</Link>
               </li>
               <li>
                 <Link to="/about">{t.nav.about}</Link>

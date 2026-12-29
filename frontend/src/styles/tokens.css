@@ -51,10 +51,10 @@
 }
 
 [data-theme='light'] {
-  /* Swiss Paper (Light Mode) */
-  --bg-void: #eef2f6;
-  --bg-dark: #070b14;
-  --bg-elevated: #ffffff;
+  /* Swiss Paper (Light Mode body with crisp Obsidian contrast bands) */
+  --bg-void: #070b14;
+  --bg-dark: #090e1a;
+  --bg-elevated: #0e1320;
 
   --bg-white: #f8fafc;
   --bg-paper: #f1f5f9;
@@ -63,7 +63,10 @@
 
   --text-primary: #090d16;
   --text-muted: #475569;
+  --text-on-dark: #f8fafc;
+  --text-on-dark-muted: #94a3b8;
   --line-light: #e2e8f0;
+  --line-dark: rgba(148, 163, 184, 0.18);
 
   --accent-signal: #4f46e5;
   --accent-signal-hover: #4338ca;
