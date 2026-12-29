@@ -1,6 +1,6 @@
 import type { BackendEnv } from './types';
 import { clean, escapeHtml, isRateLimited, verifyTurnstile } from './security';
-import { logSecurityEvent } from './schemaInit';
+import { ensureAllTablesAndSeeds, logSecurityEvent } from './schemaInit';
 
 export interface EnquiryPayload {
   formType?: 'quote' | 'contact';
@@ -36,7 +36,7 @@ function generateReferenceId(): string {
   const ymd = `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(
     d.getUTCDate()
   ).padStart(2, '0')}`;
-  const bytes = new Uint8Array(2);
+  const bytes = new Uint8Array(4);
   crypto.getRandomValues(bytes);
   const suffix = Array.from(bytes, (b) => b.toString(16).padStart(2, '0'))
     .join('')
@@ -122,7 +122,8 @@ export async function processEnquiry(
     projectType = clean(payload.projectType, 80) || 'Not specified';
     budget = clean(payload.budget, 80) || 'Not specified';
     timeline = clean(payload.timeline, 80) || 'Not specified';
-    referenceUrl = clean(payload.referenceUrl, 300);
+    const rawRefUrl = clean(payload.referenceUrl, 300);
+    referenceUrl = /^https?:\/\//i.test(rawRefUrl) ? rawRefUrl : '';
     storedMessage = clean(payload.description, 2500);
 
     if (!storedMessage) {
@@ -188,6 +189,7 @@ export async function processEnquiry(
   // Persist lead in Cloudflare D1 if bound
   if (env.DB) {
     try {
+      await ensureAllTablesAndSeeds(env.DB);
       await env.DB.prepare(
         `INSERT INTO leads (
           reference_id, form_type, name, email, phone,

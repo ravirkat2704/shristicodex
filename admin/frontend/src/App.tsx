@@ -87,7 +87,8 @@ const STATUSES: LeadStatus[] = ['new', 'contacted', 'quoted', 'won', 'closed'];
 
 function csvEscape(val: unknown): string {
   const s = String(val ?? '');
-  return `"${s.replace(/"/g, '""')}"`;
+  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  return `"${safe.replace(/"/g, '""')}"`;
 }
 
 async function probePublicPagesFromBrowser(payload: BackendHealthPayload): Promise<SiteHealthData> {
@@ -372,7 +373,18 @@ export default function App() {
     }
   };
 
-  const handleExportCsv = () => {
+  const handleExportCsv = async () => {
+    let exportRows = leads;
+    try {
+      const res = await fetch('/api/admin/leads?limit=500', { credentials: 'include' });
+      if (res.ok) {
+        const data = (await res.json()) as { leads?: LeadRow[] };
+        if (Array.isArray(data.leads)) exportRows = data.leads;
+      }
+    } catch {
+      // Fallback to currently loaded leads
+    }
+
     const headers = [
       'Reference ID',
       'Type',
@@ -388,7 +400,7 @@ export default function App() {
       'Notes',
       'Created At',
     ];
-    const rows = leads.map((l) => [
+    const rows = exportRows.map((l) => [
       l.reference_id,
       l.form_type,
       l.status,

@@ -109,6 +109,11 @@ export default {
       return handleVisitsRequest(request, clientIp, env);
     }
 
+    // Never fall through unknown /api/* paths to the SPA HTML fallback
+    if (url.pathname.startsWith('/api/')) {
+      return jsonResponse({ ok: false, error: 'API endpoint not found.' }, 404);
+    }
+
     // Serve static frontend assets + SPA fallback
     const assetRes = await env.ASSETS.fetch(request);
     const headers = new Headers(assetRes.headers);
