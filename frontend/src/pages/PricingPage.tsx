@@ -3,6 +3,7 @@ import { ArrowUpRight, Check } from 'lucide-react';
 import { WhatsAppIcon } from '../components/BrandIcons';
 import { AmbientAurora, Reveal } from '../components/MotionPrimitives';
 import { CtaBanner } from '../components/CtaBanner';
+import { ScopeEstimator } from '../components/ScopeEstimator';
 import { PROJECT_PRICING, type ProjectPricingTier } from '../data/pricing';
 import { useApp } from '../context/AppContext';
 import { usePublicData } from '../context/PublicDataContext';
@@ -88,6 +89,10 @@ export function PricingPage() {
               <p className="section-desc">{t.pages.pricing.sec1Desc}</p>
             </Reveal>
           </div>
+
+          <Reveal>
+            <ScopeEstimator />
+          </Reveal>
 
           {projectTiers.length === 0 ? (
             <div className="card-light" style={{ padding: 28, textAlign: 'center', color: 'var(--text-muted)' }}>

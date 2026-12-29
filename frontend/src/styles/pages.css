@@ -3,7 +3,8 @@
   position: relative;
   overflow: hidden;
   padding-block: 68px 80px;
-  background: radial-gradient(850px circle at 85% 15%, rgba(226, 183, 91, 0.09), transparent 60%),
+  background: radial-gradient(850px circle at 84% 12%, rgba(34, 211, 238, 0.11), transparent 56%),
+    radial-gradient(650px circle at 14% 24%, rgba(124, 58, 237, 0.12), transparent 55%),
     var(--bg-white);
   color: var(--text-primary);
   border-bottom: 1px solid var(--line-light);
@@ -262,7 +263,7 @@
 }
 
 .service-icon-blue {
-  background: rgba(226, 183, 91, 0.14);
+  background: rgba(34, 211, 238, 0.12);
   color: var(--accent-signal);
 }
 
@@ -278,7 +279,7 @@
 
 [data-theme='light'] .service-icon-violet {
   background: rgba(15, 45, 92, 0.1);
-  color: #0f2d5c;
+  color: #4f46e5;
 }
 
 [data-theme='light'] .service-icon-cyan {
@@ -388,7 +389,7 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--accent-cyan);
-  background: rgba(226, 183, 91, 0.14);
+  background: rgba(34, 211, 238, 0.12);
   padding: 4px 10px;
   border-radius: var(--radius-pill);
 }
@@ -532,8 +533,8 @@
   padding: 5px 12px;
   border-radius: var(--radius-pill);
   background: var(--accent-signal);
-  color: #0a1628;
-  border: 1px solid rgba(226, 183, 91, 0.5);
+  color: #ffffff;
+  border: 1px solid rgba(34, 211, 238, 0.5);
 }
 
 [data-theme='light'] .pricing-badge {

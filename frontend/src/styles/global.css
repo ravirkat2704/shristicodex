@@ -132,21 +132,21 @@ textarea {
 }
 
 .eyebrow-dark {
-  background: rgba(226, 183, 91, 0.14);
+  background: rgba(34, 211, 238, 0.12);
   color: var(--accent-cyan);
-  border: 1px solid rgba(226, 183, 91, 0.35);
+  border: 1px solid rgba(34, 211, 238, 0.32);
 }
 
 .eyebrow-light {
-  background: rgba(226, 183, 91, 0.14);
+  background: rgba(124, 58, 237, 0.14);
   color: var(--accent-cyan);
-  border: 1px solid rgba(226, 183, 91, 0.32);
+  border: 1px solid rgba(124, 58, 237, 0.32);
 }
 
 [data-theme='light'] .eyebrow-light {
   background: #ffffff;
-  color: #0f2d5c;
-  border-color: var(--line-light);
+  color: #4f46e5;
+  border-color: rgba(79, 70, 229, 0.22);
 }
 
 .display-xl {
@@ -193,17 +193,18 @@ textarea {
 }
 
 .btn-primary {
-  background: var(--accent-signal);
-  color: #0a1628;
+  background: var(--grad-brand);
+  color: #ffffff;
   font-weight: 700;
+  box-shadow: 0 8px 22px rgba(34, 211, 238, 0.2);
 }
 
 [data-theme='light'] .btn-primary {
-  color: #faf7f2;
+  color: #ffffff;
 }
 
 .btn-primary:hover {
-  background: var(--accent-signal-hover);
+  filter: brightness(1.08);
   transform: translateY(-1px);
 }
 
