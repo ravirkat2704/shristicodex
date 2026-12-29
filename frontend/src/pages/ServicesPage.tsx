@@ -70,69 +70,63 @@ export function ServicesPage() {
 
       <section className="section">
         <div className="container">
-          <div className="grid-3">
+          <div className="service-spec-list">
             {serviceList.map((service, idx) => {
               const Icon = service.icon;
               return (
-                <Reveal key={service.id} delay={idx * 0.08}>
-                  <article className="card-light service-card">
-                    <div className={`service-icon-box service-icon-${service.accent}`}>
-                      <Icon size={24} />
-                    </div>
-                    <span
-                      style={{
-                        fontSize: '0.76rem',
-                        fontWeight: 700,
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.06em',
-                        color: 'var(--accent-cyan)',
-                        marginBottom: 6,
-                      }}
-                    >
-                      {service.eyebrow}
-                    </span>
-                    <h2 className="service-card-title">{service.title}</h2>
-                    <p className="service-card-desc">{service.summary}</p>
-
-                    <div
-                      style={{
-                        padding: '12px 14px',
-                        background: 'var(--bg-paper)',
-                        borderRadius: 12,
-                        marginBottom: 18,
-                        fontSize: '0.85rem',
-                      }}
-                    >
-                      <strong>{t.pages.services.bestForLabel}</strong>{' '}
-                      <span style={{ color: 'var(--text-muted)' }}>{service.bestFor}</span>
-                      <div style={{ marginTop: 4 }}>
-                        <strong>{t.pages.services.timelineLabel}</strong>{' '}
-                        <span style={{ color: 'var(--text-muted)' }}>{service.timeline}</span>
+                <Reveal key={service.id} delay={idx * 0.07}>
+                  <article className="card-light service-spec-row">
+                    <div className="service-spec-head">
+                      <div className={`service-icon-box service-icon-${service.accent}`}>
+                        <Icon size={24} />
+                      </div>
+                      <span
+                        style={{
+                          fontSize: '0.75rem',
+                          fontWeight: 700,
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.07em',
+                          color: 'var(--accent-cyan)',
+                        }}
+                      >
+                        {service.eyebrow}
+                      </span>
+                      <h2 className="service-card-title" style={{ marginTop: 6 }}>{service.title}</h2>
+                      <p className="service-card-desc" style={{ marginBottom: 14 }}>{service.summary}</p>
+                      <div className="service-spec-meta">
+                        <div>
+                          <strong>{t.pages.services.bestForLabel}</strong>{' '}
+                          <span style={{ color: 'var(--text-muted)' }}>{service.bestFor}</span>
+                        </div>
+                        <div style={{ marginTop: 4 }}>
+                          <strong>{t.pages.services.timelineLabel}</strong>{' '}
+                          <span style={{ color: 'var(--text-muted)' }}>{service.timeline}</span>
+                        </div>
                       </div>
                     </div>
 
-                    <ul className="check-list">
-                      {service.deliverables.map((item) => (
-                        <li key={item}>
-                          <Check size={16} />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <div className="stack-row" style={{ marginTop: 18, marginBottom: 0 }}>
-                      {service.techTags.map((tag) => (
-                        <span key={tag} className="stack-tag">
-                          {tag}
-                        </span>
-                      ))}
+                    <div className="service-spec-body">
+                      <ul className="check-list">
+                        {service.deliverables.map((item) => (
+                          <li key={item}>
+                            <Check size={16} />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="stack-row" style={{ marginTop: 16, marginBottom: 0 }}>
+                        {service.techTags.map((tag) => (
+                          <span key={tag} className="stack-tag">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
                     </div>
 
-                    <div className="service-card-footer">
+                    <div className="service-spec-actions">
                       <Link
                         to={`/quote?plan=${encodeURIComponent(service.planParam)}`}
                         className="btn btn-primary"
-                        style={{ flex: 1 }}
                       >
                         {t.pages.services.requestQuote} <ArrowUpRight size={16} />
                       </Link>
@@ -141,10 +135,8 @@ export function ServicesPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="btn btn-whatsapp"
-                        style={{ paddingInline: 16 }}
-                        aria-label={`Chat on WhatsApp about ${service.title}`}
                       >
-                        <WhatsAppIcon size={17} />
+                        <WhatsAppIcon size={17} /> WhatsApp
                       </a>
                     </div>
                   </article>

@@ -4,6 +4,7 @@ import { Phone, Clock, ArrowUpRight, Eye, ShieldCheck } from 'lucide-react';
 import { GmailIcon, IndiaFlagWave, WhatsAppIcon, ChristmasTree } from './BrandIcons';
 import { SITE } from '../data/site';
 import { useApp } from '../context/AppContext';
+import { usePublicData } from '../context/PublicDataContext';
 import { buildWhatsAppUrl, DEFAULT_WHATSAPP_MESSAGE } from '../utils/whatsapp';
 import { CodeAssembleSignature } from './CodeAssembleSignature';
 import { FooterSnowPile } from './FooterSnowPile';
@@ -24,6 +25,7 @@ function formatIstNow(): string {
 export function Footer() {
   const year = new Date().getFullYear();
   const { t } = useApp();
+  const { activeFestival } = usePublicData();
   const [istTime, setIstTime] = useState<string>(() => formatIstNow());
   const [visitorCount, setVisitorCount] = useState<number | null>(() => {
     const cached = typeof window !== 'undefined' ? localStorage.getItem('shristicodex_last_visits') : null;
@@ -211,10 +213,14 @@ export function Footer() {
           </div>
         </div>
       </div>
-      <div className="footer-tree-spot" aria-hidden="true">
-        <ChristmasTree size={118} />
-      </div>
-      <FooterSnowPile />
+      {activeFestival?.effect_type === 'christmas' && (
+        <>
+          <div className="footer-tree-spot" aria-hidden="true">
+            <ChristmasTree size={118} />
+          </div>
+          <FooterSnowPile />
+        </>
+      )}
     </footer>
   );
 }

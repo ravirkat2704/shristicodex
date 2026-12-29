@@ -47,6 +47,7 @@ export interface PublicReview {
 }
 
 interface PublicDataContextValue {
+  loadedFromDb: boolean;
   packages: PublicPackage[];
   sites: PublicSite[];
   activeFestival: ActiveFestival | null;
@@ -58,6 +59,7 @@ interface PublicDataContextValue {
 const PublicDataContext = createContext<PublicDataContextValue | null>(null);
 
 export function PublicDataProvider({ children }: { children: ReactNode }) {
+  const [loadedFromDb, setLoadedFromDb] = useState(false);
   const [packages, setPackages] = useState<PublicPackage[]>([]);
   const [sites, setSites] = useState<PublicSite[]>([]);
   const [activeFestival, setActiveFestival] = useState<ActiveFestival | null>(null);
@@ -70,6 +72,7 @@ export function PublicDataProvider({ children }: { children: ReactNode }) {
       if (!res.ok) return;
       const data = (await res.json()) as {
         ok?: boolean;
+        dbConfigured?: boolean;
         packages?: PublicPackage[];
         sites?: PublicSite[];
         activeFestival?: ActiveFestival | null;
@@ -77,6 +80,7 @@ export function PublicDataProvider({ children }: { children: ReactNode }) {
         reviewStats?: { average: number; total: number };
       };
       if (!data.ok) return;
+      if (data.dbConfigured) setLoadedFromDb(true);
       if (Array.isArray(data.packages)) setPackages(data.packages);
       if (Array.isArray(data.sites)) setSites(data.sites);
       setActiveFestival(data.activeFestival ?? null);
@@ -102,7 +106,7 @@ export function PublicDataProvider({ children }: { children: ReactNode }) {
 
   return (
     <PublicDataContext.Provider
-      value={{ packages, sites, activeFestival, reviews, reviewStats, refreshPublicData }}
+      value={{ loadedFromDb, packages, sites, activeFestival, reviews, reviewStats, refreshPublicData }}
     >
       {children}
     </PublicDataContext.Provider>

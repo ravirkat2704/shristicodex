@@ -19,9 +19,9 @@ function parseJsonList(raw: string): string[] {
 }
 
 export function LiveShowcase() {
-  const { sites: dbSites } = usePublicData();
+  const { loadedFromDb, sites: dbSites } = usePublicData();
   const showcaseSites: (LiveShowcaseSite & { features?: string[] })[] =
-    dbSites.length > 0
+    loadedFromDb
       ? dbSites.map((s, idx) => {
           const fallback = LIVE_SHOWCASE_SITES.find((f) => f.id === s.slug);
           const highlights = parseJsonList(s.highlights_json);
@@ -43,7 +43,7 @@ export function LiveShowcase() {
         })
       : LIVE_SHOWCASE_SITES;
 
-  const [activeId, setActiveId] = useState(showcaseSites[0].id);
+  const [activeId, setActiveId] = useState(showcaseSites[0]?.id || '');
   const [viewport, setViewport] = useState<'desktop' | 'mobile'>('desktop');
   const [isNarrowScreen, setIsNarrowScreen] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
@@ -84,6 +84,14 @@ export function LiveShowcase() {
   const desktopScale = viewport === 'desktop' ? Math.min(1, stageWidth / DESKTOP_VIEWPORT_WIDTH) : 1;
   const desktopStageHeight =
     viewport === 'desktop' ? Math.max(300, Math.min(560, Math.round(760 * desktopScale))) : 520;
+
+  if (!activeSite) {
+    return (
+      <div className="card-dark" style={{ padding: 32, textAlign: 'center', color: '#94a3b8' }}>
+        Live showcase demos are currently being updated.
+      </div>
+    );
+  }
 
   return (
     <div className="live-showcase-wrap">

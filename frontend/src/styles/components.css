@@ -2212,10 +2212,10 @@
   overflow: hidden;
 }
 
-.btn-nav-wa::after,
-.btn-nav-cta::after,
-.nav-active-indicator::after,
-.theme-toggle-btn::after {
+:root[data-festival="christmas"] .btn-nav-wa::after,
+:root[data-festival="christmas"] .btn-nav-cta::after,
+:root[data-festival="christmas"] .nav-active-indicator::after,
+:root[data-festival="christmas"] .theme-toggle-btn::after {
   content: '';
   position: absolute;
   left: -8%;

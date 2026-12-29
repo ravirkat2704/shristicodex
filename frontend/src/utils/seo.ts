@@ -24,7 +24,7 @@ export function usePageSeo({ title, description, path = '/', noIndex = false, og
     const fullTitle = title.includes(SITE.brandName) ? title : `${title} | ${SITE.brandName}`;
     document.title = fullTitle;
 
-    const origin = typeof window !== 'undefined' ? window.location.origin : SITE.domain;
+    const origin = SITE.domain;
     const canonicalUrl = `${origin}${path}`;
     const imageUrl = ogImage ? `${origin}${ogImage}` : `${origin}${SITE.ogDefault}`;
 

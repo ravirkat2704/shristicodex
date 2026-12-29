@@ -20,7 +20,7 @@ function parseFeatures(raw: string): string[] {
 
 export function PricingPage() {
   const { t } = useApp();
-  const { packages } = usePublicData();
+  const { loadedFromDb, packages } = usePublicData();
 
   const dbProjectTiers: ProjectPricingTier[] = packages
     .filter((p) => p.kind === 'project')
@@ -49,8 +49,8 @@ export function PricingPage() {
       planParam: p.plan_param || p.title,
     }));
 
-  const projectTiers = dbProjectTiers.length > 0 ? dbProjectTiers : PROJECT_PRICING;
-  const carePlans = dbCarePlans.length > 0 ? dbCarePlans : t.carePlans;
+  const projectTiers = loadedFromDb ? dbProjectTiers : PROJECT_PRICING;
+  const carePlans = loadedFromDb ? dbCarePlans : t.carePlans;
   usePageSeo({
     title: 'Pricing — Project Quotes & Annual Website Care',
     description:
@@ -89,8 +89,14 @@ export function PricingPage() {
             </Reveal>
           </div>
 
-          <div className="grid-3">
-            {projectTiers.map((tier, idx) => (
+          {projectTiers.length === 0 ? (
+            <div className="card-light" style={{ padding: 28, textAlign: 'center', color: 'var(--text-muted)' }}>
+              Custom project quotes are available on request — reach out via{' '}
+              <Link to="/quote" style={{ color: 'var(--accent-blue)' }}>Get a Quote</Link>.
+            </div>
+          ) : (
+            <div className="grid-3">
+              {projectTiers.map((tier, idx) => (
               <Reveal key={tier.id} delay={idx * 0.08}>
                 <div className={`card-light pricing-card ${tier.badge ? 'is-featured' : ''}`}>
                   {tier.badge && <span className="pricing-badge">{tier.badge}</span>}
@@ -130,8 +136,9 @@ export function PricingPage() {
                   </div>
                 </div>
               </Reveal>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
 
           <Reveal delay={0.1}>
             <div className="card-light" style={{ marginTop: 32, padding: 28 }}>
@@ -162,8 +169,13 @@ export function PricingPage() {
             </Reveal>
           </div>
 
-          <div className="grid-3">
-            {carePlans.map((plan, idx) => (
+          {carePlans.length === 0 ? (
+            <div className="card-light" style={{ padding: 28, textAlign: 'center', color: 'var(--text-muted)' }}>
+              Annual care plans are currently being updated. Contact us on WhatsApp for custom maintenance.
+            </div>
+          ) : (
+            <div className="grid-3">
+              {carePlans.map((plan, idx) => (
               <Reveal key={plan.id} delay={idx * 0.08}>
                 <div className={`card-light pricing-card ${plan.badge ? 'is-featured' : ''}`}>
                   {plan.badge && <span className="pricing-badge">{plan.badge}</span>}
@@ -201,8 +213,9 @@ export function PricingPage() {
                   </div>
                 </div>
               </Reveal>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
 
           <Reveal delay={0.1}>
             <div className="card-light" style={{ marginTop: 32, padding: 28 }}>

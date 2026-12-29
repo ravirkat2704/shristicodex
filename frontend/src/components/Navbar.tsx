@@ -175,18 +175,19 @@ export function Navbar() {
             </button>
           </div>
         </div>
-        {/* Fluffy Snow Layer Settled on Navbar Base */}
-        <svg
-          className="navbar-snow-ledge"
-          viewBox="0 0 1440 24"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M0,24 L0,14 C70,4 150,18 240,10 C330,2 420,17 520,11 C620,4 710,18 820,10 C920,2 1020,17 1120,11 C1220,5 1320,17 1440,9 L1440,24 Z"
-            fill="rgba(255,255,255,0.94)"
-          />
-        </svg>
+        {activeFestival?.effect_type === 'christmas' && (
+          <svg
+            className="navbar-snow-ledge"
+            viewBox="0 0 1440 24"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M0,24 L0,14 C70,4 150,18 240,10 C330,2 420,17 520,11 C620,4 710,18 820,10 C920,2 1020,17 1120,11 C1220,5 1320,17 1440,9 L1440,24 Z"
+              fill="rgba(255,255,255,0.94)"
+            />
+          </svg>
+        )}
       </header>
 
       <AnimatePresence>

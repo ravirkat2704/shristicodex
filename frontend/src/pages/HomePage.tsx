@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -7,6 +9,7 @@ import {
   Globe,
   Quote,
   ShoppingBag,
+  Sparkles,
 } from 'lucide-react';
 import { WhatsAppIcon } from '../components/BrandIcons';
 import { Reveal } from '../components/MotionPrimitives';
@@ -54,60 +57,143 @@ export function HomePage() {
     },
   ];
 
+  const [activeBlueprintIdx, setActiveBlueprintIdx] = useState(0);
+  const activeBlueprint = serviceCards[activeBlueprintIdx] ?? serviceCards[0];
+
   return (
     <div>
-      {/* Classic High-Converting Agency Hero */}
+      {/* Split Interactive Agency Hero */}
       <section className="hero-section">
         <div className="container">
-          <div className="hero-center">
-            <Reveal>
-              <span className="eyebrow eyebrow-light">{t.hero.eyebrow}</span>
-            </Reveal>
+          <div className="hero-split-grid">
+            <div className="hero-left-col">
+              <Reveal>
+                <span className="eyebrow eyebrow-light">{t.hero.eyebrow}</span>
+              </Reveal>
 
-            <Reveal delay={0.05}>
-              <h1 className="display-xl" style={{ marginTop: 22, color: 'var(--text-primary)' }}>
-                {t.hero.headlinePrefix}
-                <span className="text-accent-blue">{t.hero.headlineAccent}</span>
-              </h1>
-            </Reveal>
+              <Reveal delay={0.05}>
+                <h1 className="display-xl" style={{ marginTop: 18, color: 'var(--text-primary)' }}>
+                  {t.hero.headlinePrefix}
+                  <span className="text-accent-blue">{t.hero.headlineAccent}</span>
+                </h1>
+              </Reveal>
 
-            <Reveal delay={0.1}>
-              <p className="hero-lead">{t.hero.lead}</p>
-            </Reveal>
+              <Reveal delay={0.1}>
+                <p className="hero-lead" style={{ marginInline: 0 }}>
+                  {t.hero.lead}
+                </p>
+              </Reveal>
 
-            <Reveal delay={0.15}>
-              <div className="hero-ctas">
-                <Link to="/quote" className="btn btn-primary">
-                  {t.hero.ctaPrimary} <ArrowUpRight size={17} />
-                </Link>
-                <a
-                  href={buildWhatsAppUrl(DEFAULT_WHATSAPP_MESSAGE)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-whatsapp"
-                >
-                  <WhatsAppIcon size={17} /> {t.hero.ctaWhatsapp}
-                </a>
-                <Link to="/work" className="btn btn-ghost-light">
-                  {t.hero.ctaWork}
-                </Link>
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.2}>
-              <div className="hero-trust-strip">
-                <div>
-                  <div className="trust-metric-val">{t.hero.metrics.m1Title}</div>
-                  <div className="trust-metric-label">{t.hero.metrics.m1Sub}</div>
+              <Reveal delay={0.15}>
+                <div className="hero-ctas" style={{ justifyContent: 'flex-start' }}>
+                  <Link to="/quote" className="btn btn-primary">
+                    {t.hero.ctaPrimary} <ArrowUpRight size={17} />
+                  </Link>
+                  <a
+                    href={buildWhatsAppUrl(DEFAULT_WHATSAPP_MESSAGE)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-whatsapp"
+                  >
+                    <WhatsAppIcon size={17} /> {t.hero.ctaWhatsapp}
+                  </a>
+                  <Link to="/work" className="btn btn-ghost-light">
+                    {t.hero.ctaWork}
+                  </Link>
                 </div>
-                <div>
-                  <div className="trust-metric-val">{t.hero.metrics.m2Title}</div>
-                  <div className="trust-metric-label">{t.hero.metrics.m2Sub}</div>
+              </Reveal>
+
+              <Reveal delay={0.2}>
+                <div className="hero-trust-strip" style={{ justifyContent: 'flex-start' }}>
+                  <div>
+                    <div className="trust-metric-val">{t.hero.metrics.m1Title}</div>
+                    <div className="trust-metric-label">{t.hero.metrics.m1Sub}</div>
+                  </div>
+                  <div>
+                    <div className="trust-metric-val">{t.hero.metrics.m2Title}</div>
+                    <div className="trust-metric-label">{t.hero.metrics.m2Sub}</div>
+                  </div>
+                  <div>
+                    <div className="trust-metric-val">{t.hero.metrics.m3Title}</div>
+                    <div className="trust-metric-label">{t.hero.metrics.m3Sub}</div>
+                  </div>
                 </div>
-                <div>
-                  <div className="trust-metric-val">{t.hero.metrics.m3Title}</div>
-                  <div className="trust-metric-label">{t.hero.metrics.m3Sub}</div>
+              </Reveal>
+            </div>
+
+            <Reveal delay={0.12}>
+              <div className="hero-blueprint-card">
+                <div className="blueprint-header">
+                  <span className="blueprint-badge">
+                    <Sparkles size={13} /> Interactive Scope Explorer
+                  </span>
+                  <div className="blueprint-tabs" role="tablist" aria-label="Project types">
+                    {serviceCards.map((item, idx) => {
+                      const active = idx === activeBlueprintIdx;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          className={`blueprint-tab ${active ? 'is-active' : ''}`}
+                          onClick={() => setActiveBlueprintIdx(idx)}
+                        >
+                          {active && (
+                            <motion.span
+                              layoutId="hero-blueprint-pill"
+                              className="blueprint-tab-bg"
+                              transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                            />
+                          )}
+                          <span style={{ position: 'relative', zIndex: 1 }}>{item.plan}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
+
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeBlueprint.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2 }}
+                    className="blueprint-body"
+                  >
+                    <div className="blueprint-meta-row">
+                      <span className="blueprint-eyebrow">{activeBlueprint.eyebrow}</span>
+                      <span className="blueprint-timeline">{activeBlueprint.timeline}</span>
+                    </div>
+                    <h2 className="blueprint-title">{activeBlueprint.title}</h2>
+                    <p className="blueprint-desc">{activeBlueprint.summary}</p>
+                    <ul className="check-list" style={{ marginBottom: 20 }}>
+                      {activeBlueprint.deliverables.slice(0, 4).map((d) => (
+                        <li key={d}>
+                          <Check size={15} />
+                          <span>{d}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                      <Link
+                        to={`/quote?plan=${encodeURIComponent(activeBlueprint.plan)}`}
+                        className="btn btn-primary"
+                        style={{ padding: '10px 18px', fontSize: '0.86rem' }}
+                      >
+                        Quote {activeBlueprint.plan} <ArrowUpRight size={15} />
+                      </Link>
+                      <Link
+                        to="/pricing"
+                        className="btn btn-ghost-light"
+                        style={{ padding: '10px 16px', fontSize: '0.86rem' }}
+                      >
+                        View Pricing
+                      </Link>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
               </div>
             </Reveal>
           </div>

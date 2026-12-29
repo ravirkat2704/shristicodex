@@ -108,6 +108,27 @@
   font-weight: 700;
 }
 
+/* Uttarayan / Diwali / Navratri / Ganesh / Rakhi / Shivratri Banners */
+:root[data-festival="uttarayan"] .festive-banner {
+  background: linear-gradient(90deg, #ea580c, #0284c7) !important;
+  color: #ffffff !important;
+}
+:root[data-festival="diwali"] .festive-banner,
+:root[data-festival="ganesh"] .festive-banner {
+  background: linear-gradient(90deg, #b45309, #f59e0b, #b45309) !important;
+  color: #090d16 !important;
+  font-weight: 700;
+}
+:root[data-festival="navratri"] .festive-banner,
+:root[data-festival="rakhi"] .festive-banner {
+  background: linear-gradient(90deg, #be185d, #7c3aed) !important;
+  color: #ffffff !important;
+}
+:root[data-festival="shivratri"] .festive-banner {
+  background: linear-gradient(90deg, #1e1b4b, #4338ca, #0ea5e9) !important;
+  color: #ffffff !important;
+}
+
 .holi-pichkari-left,
 .holi-pichkari-right {
   position: absolute;
@@ -368,6 +389,160 @@
   }
   .reviews-spotlight-card,
   .reviews-submit-card {
+    padding: 20px;
+  }
+}
+
+/* ==========================================================================
+   Anti-Slop Motion, Split Hero Blueprint & Horizontal Service Spec Rows
+   ========================================================================== */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #7c3aed, #22d3ee);
+  transform-origin: 0% 50%;
+  z-index: 120;
+  pointer-events: none;
+}
+
+.hero-split-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 36px;
+  align-items: center;
+}
+
+.hero-blueprint-card {
+  background: var(--bg-card-light);
+  border: 1px solid var(--border-light);
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: var(--shadow-md);
+}
+
+.blueprint-header {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.blueprint-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-blue);
+}
+
+.blueprint-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.blueprint-tab {
+  position: relative;
+  border: 1px solid var(--border-light);
+  background: transparent;
+  color: var(--text-muted);
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.blueprint-tab.is-active {
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.blueprint-tab-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7c3aed, #0ea5e9);
+  z-index: 0;
+}
+
+.blueprint-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.blueprint-eyebrow {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-cyan);
+}
+
+.blueprint-timeline {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.76rem;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--bg-paper);
+  border: 1px solid var(--border-light);
+  color: var(--text);
+}
+
+.blueprint-title {
+  font-size: 1.35rem;
+  margin: 0 0 8px;
+}
+
+.blueprint-desc {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  margin: 0 0 14px;
+}
+
+.service-spec-list {
+  display: grid;
+  gap: 20px;
+}
+
+.service-spec-row {
+  display: grid;
+  grid-template-columns: 1.1fr 1.15fr 0.75fr;
+  gap: 24px;
+  padding: 28px;
+  align-items: center;
+}
+
+.service-spec-meta {
+  padding: 10px 12px;
+  background: var(--bg-paper);
+  border-radius: 10px;
+  font-size: 0.84rem;
+}
+
+.service-spec-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (max-width: 960px) {
+  .hero-split-grid,
+  .service-spec-row {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .service-spec-row {
     padding: 20px;
   }
 }
