@@ -34,10 +34,12 @@ export function PrivacyPolicyPage() {
 
           <h2>1. Information We Collect</h2>
           <p>
-            When you submit our Request a Quote or Contact form, we collect only the details you voluntarily
-            provide—such as your name, email address, phone/WhatsApp number, business name, and project description.
-            We also use a privacy-friendly aggregate visit counter and local browser preferences (selected theme and
-            language) without storing personally identifiable tracking cookies.
+            When you submit our Request a Quote, Contact, or Client Review form, we collect the details you
+            voluntarily provide—such as your name, email address, phone/WhatsApp number, business or project name,
+            rating, and message. Submitted reviews remain private until approved by our team. For spam, rate-limit,
+            and security protection, our backend also processes request IP addresses when filtering automated abuse
+            or recording blocked security events. We additionally store local browser preferences (selected theme and
+            language), an aggregate visit count, and standard Google Analytics (GA4) usage metrics.
           </p>
 
           <h2>2. How We Use Your Information</h2>
@@ -45,13 +47,15 @@ export function PrivacyPolicyPage() {
             <li>To review your project requirements and respond to your enquiry.</li>
             <li>To prepare written project scopes, timelines, and custom quotes.</li>
             <li>To communicate via email or WhatsApp regarding your request or ongoing service.</li>
+            <li>To display approved client reviews and protect our forms against spam and abuse.</li>
           </ul>
 
           <h2>3. Data Sharing, Retention &amp; Security</h2>
           <p>
-            We never sell, rent, or trade your personal or business details to third parties. Enquiry details are
-            delivered directly to our business inbox ({SITE.email}) solely for client communication. You may request
-            access, correction, or deletion of your correspondence at any time by emailing{' '}
+            We never sell, rent, or trade your personal or business details to third parties. Enquiry and review
+            records are stored securely in our Cloudflare D1 database and delivered to our business inbox ({SITE.email})
+            solely for client communication and service operations. You may request access, correction, or deletion
+            of your records at any time by emailing{' '}
             <a href={`mailto:${SITE.email}`} style={{ color: 'var(--accent-cyan)', textDecoration: 'underline' }}>
               {SITE.email}
             </a>

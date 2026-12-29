@@ -1,39 +1,38 @@
 # ShristiCodex — Digital Solutions
 
-Lightweight, production-ready public marketing and lead-generation website for **ShristiCodex**, built with **React + TypeScript + Vite** and **Node.js serverless API routes** (deployable out-of-the-box on **Vercel** or **Netlify**).
+Production web application and isolated admin operations console for **ShristiCodex** (Udyam Registered MSME, India), built with React, TypeScript, Vite, and Cloudflare Workers + D1.
+
+## Architecture
+
+- **`frontend/`**: Public marketing & lead-generation website (`shristicodex`).
+- **`backend/`**: Public Cloudflare Worker serving `/api/health`, `/api/enquiry` (Resend + D1), `/api/public/config`, `/api/reviews`, and `/api/visits`, plus `schema.sql` for Cloudflare D1.
+- **`admin/`**: Completely separate Admin Portal & Worker (`shristicodex-admin`) with PBKDF2 + `HttpOnly` cookie auth, Leads CRM, Packages/Websites/2027 Festivals CMS, Reviews moderation, and Live Health & Security monitoring.
 
 ## Local Development
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Copy `.env.example` to `.env` and fill in your `RESEND_API_KEY` (optional in local dev — without it, `/api/enquiry` logs a dry-run summary).
-3. Start Vite dev server:
-   bash
-   npm run dev
-   ```
-4. Type-check & build for production:
-   ```bash
-   npm run typecheck
-   npm run build
-   ```
+```powershell
+npm install
+npm run dev          # Public frontend
+npm run dev:admin    # Admin frontend
+```
 
-## Deployment
+## Production Builds
 
-### Vercel
-1. Import this repository in Vercel.
-2. Framework preset: **Vite** (build command `npm run build`, output directory `dist`).
-3. Add environment variables (`RESEND_API_KEY`, `RESEND_FROM`, `CONTACT_RECIPIENT`, `VITE_WHATSAPP_NUMBER`).
-4. `/api/enquiry` is automatically deployed as a Vercel Serverless Function.
+```powershell
+npm run typecheck
+npm run build        # Outputs public site to dist/
+npm run build:admin  # Outputs admin console to admin/dist/
+```
 
-### Cloudflare Pages
-1. Connect this GitHub repository in **Cloudflare Dashboard → Workers & Pages → Create → Pages**.
-2. Build command: `npm run build`, Build output directory: `dist`.
-3. Add environment variables (`RESEND_API_KEY`, `RESEND_FROM`, `CONTACT_RECIPIENT`, `VITE_WHATSAPP_NUMBER`) in **Settings → Environment variables**.
-4. `functions/api/enquiry.ts` and `public/_headers` handle `/api/enquiry` and security headers automatically.
+## Cloudflare Workers Deployment
 
-### Netlify
-1. Import this repository in Netlify.
-2. `netlify.toml` configures `npm run build`, `dist`, `netlify/functions`, and the `/api/enquiry` rewrite automatically.
-3. Add the same environment variables in Netlify Site Settings.
+1. **Public Site (`shristicodex`)**:
+   - Build command: `npm run build`
+   - Deploy command: `npx wrangler deploy`
+   - Variables: `RESEND_API_KEY`, `RESEND_FROM`, `CONTACT_RECIPIENT`, `VITE_WHATSAPP_NUMBER` (optional `ALLOWED_ORIGINS` for custom admin domains).
+   - D1 binding: `DB` -> `shristicodex-db`.
+2. **Admin Console (`shristicodex-admin`)**:
+   - Build command: `npm run build:admin`
+   - Deploy command: `npx wrangler deploy --config admin/wrangler.toml`
+   - Variables: `ADMIN_EMAIL`, `ADMIN_PASSWORD` (Secret), optional `PUBLIC_SITE_URL`.
+   - D1 binding: `DB` -> `shristicodex-db`.

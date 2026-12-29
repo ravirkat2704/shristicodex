@@ -11,11 +11,16 @@ import { handlePublicConfig, handleSubmitReview } from './publicContent';
 import { logSecurityEvent } from './schemaInit';
 import { handleVisitsRequest } from './visits';
 
-function getAdminCorsOrigin(request: Request): string | null {
+function getAdminCorsOrigin(request: Request, env: BackendEnv): string | null {
   const origin = request.headers.get('origin');
   if (!origin) return null;
+  const extra = (env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
   if (
     origin === 'https://shristicodex-admin.shristicodexpvt.workers.dev' ||
+    extra.includes(origin) ||
     origin.startsWith('http://localhost:') ||
     origin.startsWith('http://127.0.0.1:')
   ) {
@@ -28,7 +33,7 @@ export default {
   async fetch(request: Request, env: BackendEnv): Promise<Response> {
     const url = new URL(request.url);
     const clientIp = getClientIp(request);
-    const corsOrigin = getAdminCorsOrigin(request);
+    const corsOrigin = getAdminCorsOrigin(request, env);
 
     if (request.method === 'OPTIONS' && corsOrigin) {
       return new Response(null, {
