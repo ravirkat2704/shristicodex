@@ -91,6 +91,9 @@ export async function handleCmsAdminRoute(
       const body = await readJson<Record<string, unknown>>(request);
       if (!body) return jsonRes({ ok: false, error: 'Invalid JSON.' }, 400);
 
+      const existing = await env.DB.prepare(`SELECT id FROM packages WHERE id = ?`).bind(id).first();
+      if (!existing) return jsonRes({ ok: false, error: 'Package not found.' }, 404);
+
       const updates: string[] = [];
       const bindings: unknown[] = [];
       if (body.kind === 'project' || body.kind === 'care') {
@@ -98,12 +101,16 @@ export async function handleCmsAdminRoute(
         bindings.push(body.kind);
       }
       if (typeof body.title === 'string') {
+        const val = clean(body.title, 120);
+        if (!val) return jsonRes({ ok: false, error: 'Package title cannot be empty.' }, 400);
         updates.push('title = ?');
-        bindings.push(clean(body.title, 120));
+        bindings.push(val);
       }
       if (typeof body.priceLabel === 'string') {
+        const val = clean(body.priceLabel, 80);
+        if (!val) return jsonRes({ ok: false, error: 'Price label cannot be empty.' }, 400);
         updates.push('price_label = ?');
-        bindings.push(clean(body.priceLabel, 80));
+        bindings.push(val);
       }
       if (typeof body.subtitle === 'string') {
         updates.push('subtitle = ?');
@@ -114,8 +121,10 @@ export async function handleCmsAdminRoute(
         bindings.push(clean(body.badge, 40));
       }
       if (typeof body.description === 'string') {
+        const val = clean(body.description, 500);
+        if (!val) return jsonRes({ ok: false, error: 'Description cannot be empty.' }, 400);
         updates.push('description = ?');
-        bindings.push(clean(body.description, 500));
+        bindings.push(val);
       }
       if (Array.isArray(body.features)) {
         updates.push('features_json = ?');
@@ -207,23 +216,39 @@ export async function handleCmsAdminRoute(
     if (request.method === 'PATCH') {
       const body = await readJson<Record<string, unknown>>(request);
       if (!body) return jsonRes({ ok: false, error: 'Invalid JSON.' }, 400);
+
+      const existing = await env.DB.prepare(`SELECT id FROM showcase_sites WHERE id = ?`)
+        .bind(id)
+        .first();
+      if (!existing) return jsonRes({ ok: false, error: 'Website not found.' }, 404);
+
       const updates: string[] = [];
       const bindings: unknown[] = [];
       if (typeof body.title === 'string') {
+        const val = clean(body.title, 100);
+        if (!val) return jsonRes({ ok: false, error: 'Website title cannot be empty.' }, 400);
         updates.push('title = ?');
-        bindings.push(clean(body.title, 100));
+        bindings.push(val);
       }
       if (typeof body.category === 'string') {
+        const val = clean(body.category, 80);
+        if (!val) return jsonRes({ ok: false, error: 'Category cannot be empty.' }, 400);
         updates.push('category = ?');
-        bindings.push(clean(body.category, 80));
+        bindings.push(val);
       }
-      if (typeof body.liveUrl === 'string' && body.liveUrl.startsWith('https://')) {
+      if (typeof body.liveUrl === 'string') {
+        const val = clean(body.liveUrl, 300);
+        if (!val.startsWith('https://')) {
+          return jsonRes({ ok: false, error: 'Live URL must start with https://.' }, 400);
+        }
         updates.push('live_url = ?');
-        bindings.push(clean(body.liveUrl, 300));
+        bindings.push(val);
       }
       if (typeof body.tagline === 'string') {
+        const val = clean(body.tagline, 300);
+        if (!val) return jsonRes({ ok: false, error: 'Tagline cannot be empty.' }, 400);
         updates.push('tagline = ?');
-        bindings.push(clean(body.tagline, 300));
+        bindings.push(val);
       }
       if (Array.isArray(body.highlights)) {
         updates.push('highlights_json = ?');
@@ -305,37 +330,61 @@ export async function handleCmsAdminRoute(
       const body = await readJson<Record<string, unknown>>(request);
       if (!body) return jsonRes({ ok: false, error: 'Invalid JSON.' }, 400);
 
-      if (body.isForced === true) {
-        await env.DB.prepare(`UPDATE festival_themes SET is_forced = 0`).run();
-      }
+      const existing = await env.DB.prepare(`SELECT id FROM festival_themes WHERE id = ?`)
+        .bind(id)
+        .first();
+      if (!existing) return jsonRes({ ok: false, error: 'Festival not found.' }, 404);
 
       const updates: string[] = [];
       const bindings: unknown[] = [];
       if (typeof body.name === 'string') {
+        const val = clean(body.name, 100);
+        if (!val) return jsonRes({ ok: false, error: 'Festival name cannot be empty.' }, 400);
         updates.push('name = ?');
-        bindings.push(clean(body.name, 100));
+        bindings.push(val);
       }
       if (typeof body.startDate === 'string') {
+        const val = clean(body.startDate, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(val)) {
+          return jsonRes({ ok: false, error: 'Invalid start date format (YYYY-MM-DD).' }, 400);
+        }
         updates.push('start_date = ?');
-        bindings.push(clean(body.startDate, 10));
+        bindings.push(val);
       }
       if (typeof body.endDate === 'string') {
+        const val = clean(body.endDate, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(val)) {
+          return jsonRes({ ok: false, error: 'Invalid end date format (YYYY-MM-DD).' }, 400);
+        }
         updates.push('end_date = ?');
-        bindings.push(clean(body.endDate, 10));
+        bindings.push(val);
       }
       if (typeof body.bannerText === 'string') {
+        const val = clean(body.bannerText, 200);
+        if (!val) return jsonRes({ ok: false, error: 'Banner text cannot be empty.' }, 400);
         updates.push('banner_text = ?');
-        bindings.push(clean(body.bannerText, 200));
+        bindings.push(val);
       }
       if (typeof body.effectType === 'string') {
         updates.push('effect_type = ?');
-        bindings.push(clean(body.effectType, 30));
+        bindings.push(clean(body.effectType, 30) || 'none');
+      }
+      if (typeof body.accentPrimary === 'string') {
+        updates.push('accent_primary = ?');
+        bindings.push(clean(body.accentPrimary, 20) || '#eab308');
+      }
+      if (typeof body.accentSecondary === 'string') {
+        updates.push('accent_secondary = ?');
+        bindings.push(clean(body.accentSecondary, 20) || '#38bdf8');
       }
       if (typeof body.isEnabled === 'boolean') {
         updates.push('is_enabled = ?');
         bindings.push(body.isEnabled ? 1 : 0);
       }
       if (typeof body.isForced === 'boolean') {
+        if (body.isForced === true) {
+          await env.DB.prepare(`UPDATE festival_themes SET is_forced = 0`).run();
+        }
         updates.push('is_forced = ?');
         bindings.push(body.isForced ? 1 : 0);
       }

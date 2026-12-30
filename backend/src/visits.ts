@@ -1,5 +1,6 @@
 import type { BackendEnv } from './types';
 import { isRateLimited, jsonResponse } from './security';
+import { ensureAllTablesAndSeeds } from './schemaInit';
 
 export async function handleVisitsRequest(
   request: Request,
@@ -9,6 +10,8 @@ export async function handleVisitsRequest(
   if (!env.DB) {
     return jsonResponse({ ok: true, count: null, source: 'unconfigured' });
   }
+
+  await ensureAllTablesAndSeeds(env.DB);
 
   if (request.method === 'GET') {
     const row = await env.DB.prepare(

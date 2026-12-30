@@ -187,6 +187,7 @@ export async function processEnquiry(
   }
 
   // Persist lead in Cloudflare D1 if bound
+  let savedInDb = false;
   if (env.DB) {
     try {
       await ensureAllTablesAndSeeds(env.DB);
@@ -214,6 +215,7 @@ export async function processEnquiry(
           clientIp
         )
         .run();
+      savedInDb = true;
     } catch (dbErr) {
       console.error('D1 insert error:', dbErr);
     }
@@ -243,6 +245,18 @@ export async function processEnquiry(
     if (!emailRes.ok) {
       const errText = await emailRes.text().catch(() => '');
       console.error('Resend API error:', emailRes.status, errText);
+      if (savedInDb && env.DB) {
+        await env.DB.prepare(
+          `UPDATE leads SET notes = '[Alert: Email notification failed — check Resend logs]' WHERE reference_id = ?`
+        )
+          .bind(referenceId)
+          .run()
+          .catch(() => null);
+        return {
+          status: 200,
+          body: { ok: true, referenceId, whatsappUrl },
+        };
+      }
       return {
         status: 502,
         body: {

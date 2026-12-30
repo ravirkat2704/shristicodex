@@ -41,20 +41,17 @@ export function Footer() {
   useEffect(() => {
     let cancelled = false;
     const alreadyCounted = sessionStorage.getItem('shristicodex_counted_v2') === '1';
-    const endpoint = alreadyCounted
-      ? 'https://abacus.jasoncameron.dev/get/shristicodex-netlify/visits'
-      : 'https://abacus.jasoncameron.dev/hit/shristicodex-netlify/visits';
 
     const timerId = window.setTimeout(() => {
-      fetch(endpoint)
+      fetch('/api/visits', { method: alreadyCounted ? 'GET' : 'POST' })
         .then((res) => {
           if (!res.ok) throw new Error('Counter request failed');
           return res.json();
         })
-        .then((data: { value?: number } | null) => {
-          if (cancelled || !data || typeof data.value !== 'number') return;
-          setVisitorCount(data.value);
-          localStorage.setItem('shristicodex_last_visits', String(data.value));
+        .then((data: { count?: number | null } | null) => {
+          if (cancelled || !data || typeof data.count !== 'number') return;
+          setVisitorCount(data.count);
+          localStorage.setItem('shristicodex_last_visits', String(data.count));
           if (!alreadyCounted) {
             sessionStorage.setItem('shristicodex_counted_v2', '1');
           }

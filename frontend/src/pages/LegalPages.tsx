@@ -54,8 +54,9 @@ export function PrivacyPolicyPage() {
           <p>
             We never sell, rent, or trade your personal or business details to third parties. Enquiry and review
             records are stored securely in our Cloudflare D1 database and delivered to our business inbox ({SITE.email})
-            solely for client communication and service operations. You may request access, correction, or deletion
-            of your records at any time by emailing{' '}
+            solely for client communication and service operations. Enquiry records are retained for up to 24 months
+            for project follow-up and support, and Google Analytics (GA4) usage data is handled by Google under its
+            privacy terms. You may request access, correction, or deletion of your records at any time by emailing{' '}
             <a href={`mailto:${SITE.email}`} style={{ color: 'var(--accent-cyan)', textDecoration: 'underline' }}>
               {SITE.email}
             </a>

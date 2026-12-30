@@ -241,7 +241,7 @@ export default {
         const search = clean(url.searchParams.get('q') || '', 80);
         const limitRaw = Number(url.searchParams.get('limit') || '50');
         const limit = Number.isFinite(limitRaw)
-          ? Math.min(Math.max(1, Math.trunc(limitRaw)), 200)
+          ? Math.min(Math.max(1, Math.trunc(limitRaw)), 500)
           : 50;
 
         const whereParts: string[] = [];
@@ -344,8 +344,7 @@ export default {
     });
     } catch (err) {
       console.error('Admin worker error:', err);
-      const message = err instanceof Error ? err.message : 'Internal server error';
-      return jsonRes({ ok: false, error: `Server error: ${message}` }, 500);
+      return jsonRes({ ok: false, error: 'Internal server error. Check Worker logs.' }, 500);
     }
   },
 };

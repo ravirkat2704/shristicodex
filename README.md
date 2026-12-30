@@ -26,7 +26,13 @@ npm run build:admin  # Outputs admin console to admin/dist/
 
 ## Cloudflare Workers Deployment
 
-1. **Public Site (`shristicodex`)**:
+1. **Initialize D1 Database** (one-time setup):
+   ```powershell
+   npx wrangler d1 create shristicodex-db
+   npx wrangler d1 execute shristicodex-db --remote --file=backend/schema.sql
+   ```
+   Paste the `database_id` into both `wrangler.toml` and `admin/wrangler.toml`.
+2. **Public Site (`shristicodex`)**:
    - Build command: `npm run build`
    - Deploy command: `npx wrangler deploy`
    - Variables: `RESEND_API_KEY`, `RESEND_FROM`, `CONTACT_RECIPIENT`, `VITE_WHATSAPP_NUMBER` (optional `ALLOWED_ORIGINS` for custom admin domains).

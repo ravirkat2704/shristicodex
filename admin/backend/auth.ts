@@ -94,6 +94,12 @@ export async function createAdminSession(
   env: AdminEnv
 ): Promise<string> {
   if (!env.DB) throw new Error('D1 DB not bound');
+  const nowIso = new Date().toISOString();
+  await env.DB.prepare(`DELETE FROM admin_sessions WHERE expires_at <= ?`)
+    .bind(nowIso)
+    .run()
+    .catch(() => null);
+
   const rawBytes = new Uint8Array(32);
   crypto.getRandomValues(rawBytes);
   const rawToken = toHex(rawBytes);
